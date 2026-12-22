@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Աստվածաշունչ</title>
+<link rel="icon" href="logo.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f3d2e">
+<style>
+:root{--bg:#d3ffae;--card:#eaffd6;--ink:#124a26;--line:#8fe36a;--accent:#17663b;--mark:#fdf0b8;--size:22px;--wine:#7a1f2b;--gold:#b88a22}
+:root[data-theme=night]{--bg:#3f9142;--card:#4ca34c;--ink:#ffffff;--line:#8fd683;--accent:#e4ffc9;--mark:#2f6f2f;--wine:#ffe394;--gold:#e6c36a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif Armenian",Sylfaen,serif}
+header{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 36px 8px 12px;background:var(--card);border-bottom:3px solid var(--gold)}
+header img{width:52px;height:52px}
+header b{flex:1;font-size:20px}
+button,input{font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:48px}
+select{font:inherit;font-size:18px;min-height:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent)}
+main{max-width:760px;margin:0 auto;padding:16px}
+input,textarea{width:100%}
+textarea{font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.row.groups{display:grid;grid-template-columns:1fr 1fr}
+h1,h2,h3{text-align:center;color:var(--wine)}
+h2::after{content:"";display:block;width:80px;height:3px;margin:6px auto;background:var(--gold);border-radius:3px}
+.grid button{border-left:5px solid var(--gold)}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.nums{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+.big{display:block;width:100%;margin:8px 0;background:#7a1f2b;color:#fff3d6;border:2px solid var(--gold)}
+article p{font-size:var(--size);line-height:1.8;margin:0 0 .5em;padding:2px 6px;border-radius:8px;scroll-margin-top:80px;cursor:pointer}
+article p.mark{border-left:3px solid var(--gold)}
+dialog{width:min(94vw,520px);max-height:90vh;background:var(--card);color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog p{font-size:var(--size);line-height:1.7}
+dialog .row button,dialog .row a{flex:1}
+.react button{font-size:30px}
+[aria-pressed=true]{background:var(--mark);border:2px solid var(--accent)}
+.big[aria-pressed=true]{background:#7a1f2b;border:4px solid var(--gold)}
+dialog a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;padding:6px 10px}
+.row{display:flex;gap:8px;margin:8px 0}.row button:first-child{flex:1}
+.langs button{flex:1;min-width:0;padding:8px 2px;font-size:clamp(14px,4vw,18px)}
+.langs [aria-pressed=true]{background:#7a1f2b;color:#fff3d6;border-color:var(--gold);font-weight:bold}
+article sup{font-weight:bold;color:var(--wine);margin-right:6px}
+#talk{position:fixed;right:12px;bottom:12px;width:46px;height:46px;min-height:46px;opacity:.75;border-radius:50%;font-size:22px;padding:0;background:#7a1f2b;border:2px solid var(--gold)}
+main{padding-bottom:80px}
+#sign{float:right;min-height:36px;padding:2px 8px;border:none;color:var(--gold);font-size:20px}
+nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
+@media (max-width:520px){header b{display:none}header{gap:6px}header button,header select{font-size:16px;padding:6px 9px}header img{width:48px;height:48px}}
+body{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 24 32" width="16" height="22" aria-hidden="true" style="position:absolute;top:8px;right:10px;fill:var(--gold)"><path d="M9.5 0h5v8H24v5h-9.5v19h-5V13H0V8h9.5z"/></svg>
+  <img src="logo.svg" alt="">
+  <b>Աստվածաշունչ</b>
+  <button id="home"></button>
+  <button id="minus" title="Փոքրացնել">Ա−</button>
+  <button id="plus" title="Մեծացնել">Ա+</button>
+  <button id="theme" title="Ցերեկ / գիշեր">☀︎ / ☾</button>
+  <button id="audio" hidden>▶ Լսել</button>
+  <select id="speed" aria-label="Ձայնի արագություն" hidden><option value="0.8">Դանդաղ</option><option value="1" selected>Սովորական</option><option value="1.3">Արագ</option></select>
+</header>
+<main id="app"></main>
+<dialog id="pop"></dialog>
+<button id="talk" hidden>💬</button>
+<script>
+// Լեզուն ընտրվում է առաջին էջում, բեռնվում է միայն այդ լեզվի տեքստը
+let lang = "hy";
+try { lang = JSON.parse(localStorage.getItem("lang")) || "hy" } catch {}
+if (!["hy", "ru", "en"].includes(lang)) lang = "hy";
+document.write(`<script src="${lang === "hy" ? "data.js" : "data-" + lang + ".js"}"><\/script>`);
+</script>
+<script>
+const T = {
+ hy:{save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",listen:"Լսել",pause:"Դադար",resume:"Շարունակել",slow:"Դանդաղ",normal:"Սովորական",fast:"Արագ",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ",novoice:"Այս սարքում հայերեն ձայն չկա։"},
+ ru:{save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",listen:"Слушать",pause:"Пауза",resume:"Продолжить",slow:"Медленно",normal:"Обычно",fast:"Быстро",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы",novoice:"На этом устройстве нет русского голоса."},
+ en:{save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",listen:"Listen",pause:"Pause",resume:"Resume",slow:"Slow",normal:"Normal",fast:"Fast",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters",novoice:"This device has no English voice."}
+}[lang];
+const key = k => lang === "hy" ? k : k + "_" + lang;
+// Տեքստը ցուցադրվում է data.js-ից ՝ առանց որևէ փոփոխության (textContent)։
+const $ = id => document.getElementById(id), app = $("app"), books = window.BIBLE.books;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+let cur = null, player = null;
+
+const el = (tag, text, props) => Object.assign(document.createElement(tag), text == null ? {} : {textContent: text}, props);
+function setSize(s){ s = Math.min(40, Math.max(18, s)); document.documentElement.style.setProperty("--size", s + "px"); save("size", s) }
+function setTheme(t){ document.documentElement.dataset.theme = t; save("theme", t) }
+setSize(load("size", 22));
+setTheme(load("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day"));
+$("minus").onclick = () => setSize(load("size", 22) - 2);
+$("plus").onclick = () => setSize(load("size", 22) + 2);
+$("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "night" ? "day" : "night");
+$("home").onclick = home;
+$("talk").onclick = openComments;
+document.documentElement.lang = lang;
+document.title = document.querySelector("header b").textContent = T.title;
+$("home").textContent = "☰ " + T.home;
+$("minus").textContent = T.minus; $("plus").textContent = T.plus;
+$("theme").title = T.theme; $("talk").setAttribute("aria-label", T.feedback); $("audio").textContent = "▶ " + T.listen;
+[T.slow, T.normal, T.fast].forEach((t, i) => $("speed").options[i].textContent = t);
+
+let speaking = false, paused = false;
+function stop(){ player?.pause(); player = null; speaking = paused = false; speechSynthesis?.cancel(); $("audio").textContent = "▶ " + T.listen }
+function screen(){ $("talk").hidden = false; $("pop").close(); stop(); cur = null; $("audio").hidden = $("speed").hidden = true; app.textContent = ""; scrollTo(0, 0) }
+
+function home(){
+  screen();
+  $("talk").hidden = true;
+  const langs = el("div", null, {className: "row langs"});
+  for (const [code, name] of [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]]) {
+    const btn = el("button", name, {lang: code, onclick: () => { save("lang", code); location.reload() }});
+    btn.setAttribute("aria-pressed", code === lang);
+    langs.append(btn);
+  }
+  app.append(langs);
+  const last = load(key("last"));
+  if (last && books[last.b]?.chapters[last.c]) app.append(el("button",
+    `${T.cont} ${books[last.b].name} ${books[last.b].chapters[last.c].n}:${last.v}`,
+    {className: "big", onclick: () => chapter(last.b, last.c, last.v)}));
+  const bm = load(key("bm"));
+  if (bm && books[bm.b]?.chapters[bm.c]) app.append(el("button",
+    `🔖 ${T.bm}՝ ${books[bm.b].name} ${books[bm.b].chapters[bm.c].n}:${bm.v}`,
+    {className: "big", onclick: () => chapter(bm.b, bm.c, bm.v)}));
+  const groups = el("div", null, {className: "row groups"});
+  for (const [r, title, icon = r] of sections()) {
+    const n = marked(r).length;
+    groups.append(el("button", `${icon} ${title} (${n})`, {onclick: () => showMarks(r)}));
+  }
+  app.append(groups);
+  const search = el("input", null, {type: "search", placeholder: T.search}), list = el("div");
+  search.setAttribute("aria-label", T.search);
+  const draw = () => {
+    list.textContent = "";
+    // «անուն», «անուն 3», «3», «անուն 3:16»
+    const [, name, num, verse] = search.value.trim().toLowerCase().match(/^(.*?)\s*(?:(\d+)(?:\s*[:․.]\s*(\d+))?)?$/);
+    for (const [t, title] of [["old", T.old], ["new", T.new]]) {
+      const grid = el("div", null, {className: "grid"});
+      books.forEach((bk, b) => {
+        if (bk.t !== t || !bk.name.toLowerCase().includes(name)) return;
+        if (!num) return grid.append(el("button", bk.name, {onclick: () => chapters(b)}));
+        const c = bk.chapters.findIndex(ch => String(ch.n) === num);
+        if (c >= 0) grid.append(el("button", `${bk.name} ${num}${verse ? ":" + verse : ""}`, {onclick: () => chapter(b, c, verse)}));
+      });
+      if (grid.children.length) list.append(el("h2", title), grid);
+    }
+    if (!list.children.length) list.append(el("h3", T.none));
+  };
+  search.oninput = draw;
+  search.onkeydown = e => { if (e.key === "Enter") list.querySelector("button")?.click() };
+  draw(); app.append(search, list);
+}
+
+// Կարծիքները գնում են տիրոջ Telegram-ը՝ օգտանունով, հեռախոսահամարը ծրագրում չկա
+const TELEGRAM_USER = "";
+function openComments(){
+  const pop = $("pop");
+  pop.textContent = "";
+  const text = el("textarea", null, {rows: 4, placeholder: T.feedback}), status = el("p");
+  text.setAttribute("aria-label", T.feedback);
+  const send = el("button", "✈️ " + T.send, {type: "button", className: "big", onclick: () => {
+    const value = text.value.trim();
+    if (!value) return;
+    if (!TELEGRAM_USER) return status.textContent = T.soon;
+    window.open(`https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(value)}`, "_blank", "noopener");
+  }});
+  pop.append(el("h3", T.feedback), text, send, status,
+    el("button", T.close, {type: "button", className: "big", onclick: () => pop.close()}));
+  pop.showModal();
+}
+
+const sections = () => [["❤️", T.hearts], ["👍", T.liked], ["⭐", T.stars], ["🔖", T.marks, "💾"]];
+const marked = r => load(key("marks"), []).filter(m => (m.r || ["🔖"]).includes(r) && books[m.b]?.chapters[m.c]);
+
+function showMarks(r){
+  screen();
+  const [, title, icon = r] = sections().find(x => x[0] === r);
+  app.append(el("h1", `${icon} ${title}`));
+  const all = marked(r);
+  if (!all.length) app.append(el("h3", T.none));
+  all.forEach(m => {
+    const bk = books[m.b], row = el("div", null, {className: "row"});
+    row.append(el("button", `${bk.name} ${bk.chapters[m.c].n}:${m.v}`, {onclick: () => chapter(m.b, m.c, m.v)}),
+      el("button", T.remove, {onclick: () => { toggle(m, r); showMarks(r) }}));
+    app.append(row);
+  });
+}
+
+// նշումը՝ {b, c, v, r:["❤️","😢","⭐","🔖"]}
+const same = (x, m) => x.b === m.b && x.c === m.c && x.v === m.v;
+const reactions = m => { const x = load(key("marks"), []).find(x => same(x, m)); return x ? x.r || ["🔖"] : [] };
+function toggle(m, r){
+  const list = reactions(m), i = list.indexOf(r);
+  i < 0 ? list.push(r) : list.splice(i, 1);
+  const all = load(key("marks"), []).filter(x => !same(x, m));
+  if (list.length) all.push({b: m.b, c: m.c, v: m.v, r: list});
+  save(key("marks"), all);
+}
+function paint(p, m){ const r = reactions(m); p.dataset.r = r.join(""); p.classList.toggle("mark", r.length > 0) }
+
+function openVerse(m, p, text){
+  const pop = $("pop"), bk = books[m.b], ref = `${bk.name} ${bk.chapters[m.c].n}:${m.v}`, message = `${text}\n— ${ref}`;
+  const press = (r, label, name) => {
+    const btn = el("button", label, {type: "button", onclick: () => { toggle(m, r); paint(p, m); draw() }});
+    btn.setAttribute("aria-pressed", reactions(m).includes(r));
+    if (name) btn.setAttribute("aria-label", name);
+    return btn;
+  };
+  const draw = () => {
+    pop.textContent = "";
+    const react = el("div", null, {className: "row react"}), send = el("div", null, {className: "row"});
+    react.append(press("❤️", "❤️", T.heart), press("👍", "👍", T.like), press("⭐", "⭐", T.star));
+    const share = el("button", "📤 " + T.share, {type: "button", onclick: async () => {
+      try {
+        if (navigator.share) await navigator.share({text: message});
+        else { await navigator.clipboard.writeText(message); share.textContent = "✓ " + T.copied }
+      } catch {}
+    }});
+    send.append(share, el("a", "✉️ " + T.mail, {href: `mailto:?subject=${encodeURIComponent(ref)}&body=${encodeURIComponent(message)}`}));
+    const saveBtn = press("🔖", "💾 " + (reactions(m).includes("🔖") ? T.saved : T.save));
+    saveBtn.className = "big";
+    const bm = load(key("bm")), isBm = bm && same(bm, m);
+    const bmBtn = el("button", "🔖 " + (isBm ? T.bmSet : T.bm), {type: "button", className: "big", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
+    bmBtn.setAttribute("aria-pressed", !!isBm);
+    pop.append(el("h3", ref), el("p", text), react, saveBtn, bmBtn, send, shareChapter(`${bk.name} ${bk.chapters[m.c].n}`, bk.chapters[m.c]),
+      el("button", T.close, {type: "button", className: "big", onclick: () => pop.close()}));
+  };
+  draw(); pop.showModal();
+}
+
+// ամբողջ գլուխն ուղարկել (հեռախոսի հավելվածներով կամ նամակով)
+function shareChapter(ref, ch){
+  const text = `${ref}\n\n` + ch.items.map(it => it.h ?? `${it[0]} ${it[1]}`.trim()).join("\n");
+  const box = el("div"), row = el("div", null, {className: "row"}), status = el("h3");
+  const copy = async () => { try { await navigator.clipboard.writeText(text); return true } catch { return false } };
+  row.append(
+    el("button", "📤 " + T.sendCh, {onclick: async () => {
+      try { if (navigator.share) await navigator.share({text}); else if (await copy()) status.textContent = "✓ " + T.copied } catch {}
+    }}),
+    el("button", "✉️ " + T.mail, {onclick: async () => {
+      let body = encodeURIComponent(text);
+      // երկար տեքստը նամակի հղման մեջ չի տեղավորվում, ուստի պատճենվում է
+      if (body.length > 1800) { if (!await copy()) return; status.textContent = T.paste; body = "" }
+      location.href = `mailto:?subject=${encodeURIComponent(ref)}&body=${body}`;
+    }}));
+  box.append(row, status);
+  return box;
+}
+
+function chapters(b){
+  screen();
+  const grid = el("div", null, {className: "grid nums"});
+  books[b].chapters.forEach((ch, c) => grid.append(el("button", ch.n, {onclick: () => chapter(b, c)})));
+  app.append(el("h1", books[b].name), grid);
+}
+
+// items: {h:"վերնագիր"} կամ [համար, տեքստ]
+function chapter(b, c, verse){
+  screen();
+  const ch = books[b].chapters[c], art = el("article");
+  for (const it of ch.items) {
+    if (it.h != null) { art.append(el("h3", it.h)); continue }
+    const [n, text] = it, p = el("p");
+    p.dataset.v = n;
+    p.append(el("sup", n), document.createTextNode(text));
+    if (n) paint(p, {b, c, v: n});
+    if (n) p.tabIndex = 0;
+    if (n) p.onclick = () => { save(key("last"), {b, c, v: n}); openVerse({b, c, v: n}, p, text) };
+    p.onkeydown = e => { if (e.key === "Enter") p.click() };
+    art.append(p);
+  }
+  const nav = el("nav");
+  const prev = c > 0 ? [b, c - 1] : b > 0 ? [b - 1, books[b - 1].chapters.length - 1] : null;
+  const next = c < books[b].chapters.length - 1 ? [b, c + 1] : b < books.length - 1 ? [b + 1, 0] : null;
+  nav.append(prev ? el("button", T.prev, {onclick: () => chapter(...prev)}) : el("span"),
+             el("button", T.chapters, {onclick: () => chapters(b)}),
+             next ? el("button", T.next, {onclick: () => chapter(...next)}) : el("span"));
+  app.append(el("h1", `${books[b].name} ${ch.n}`), art, nav);
+  cur = {b, c, ch, art};
+  $("audio").hidden = $("speed").hidden = false;
+  if (verse != null) art.querySelector(`[data-v="${CSS.escape(String(verse))}"]`)?.scrollIntoView();
+  save(key("last"), {b, c, v: verse ?? ch.items.find(Array.isArray)?.[0]});
+}
+
+addEventListener("scroll", () => {
+  if (!cur) return;
+  const top = document.querySelector("header").offsetHeight;
+  const p = [...cur.art.querySelectorAll("p")].find(x => x.getBoundingClientRect().bottom > top + 10);
+  if (p) save(key("last"), {b: cur.b, c: cur.c, v: p.dataset.v});
+}, {passive: true});
+
+// Ձայն. նախ audio/գիրք-գլուխ.mp3 (1-ից համարակալած), չլինելու դեպքում ՝ սարքի հայերեն ձայնը
+$("audio").onclick = () => {
+  const btn = $("audio"), rate = +$("speed").value;
+  if (player || speaking) {
+    paused = !paused;
+    if (player) paused ? player.pause() : player.play();
+    else paused ? speechSynthesis.pause() : speechSynthesis.resume();
+    btn.textContent = paused ? "▶ " + T.resume : "❚❚ " + T.pause;
+    return;
+  }
+  const {b, c, ch} = cur;
+  btn.textContent = "❚❚ " + T.pause;
+  player = new Audio(`audio/${lang}/${b + 1}-${c + 1}.mp3`);
+  player.playbackRate = rate;
+  player.onended = stop;
+  player.play().catch(() => {
+    player = null;
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(lang));
+    if (!voice) { stop(); return alert(T.novoice) }
+    speaking = true;
+    const parts = ch.items.map(it => it.h ?? it[1]);
+    parts.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = rate;
+      if (i === parts.length - 1) u.onend = stop;
+      speechSynthesis.speak(u);
+    });
+  });
+};
+$("speed").onchange = () => { if (player) player.playbackRate = +$("speed").value; else if (speaking) { stop(); $("audio").click() } };
+home();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
