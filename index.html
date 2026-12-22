@@ -45,7 +45,6 @@ dialog a{display:flex;align-items:center;justify-content:center;min-height:48px;
 .langs button{flex:1;min-width:0;padding:8px 2px;font-size:clamp(14px,4vw,18px)}
 .langs [aria-pressed=true]{background:#7a1f2b;color:#fff3d6;border-color:var(--gold);font-weight:bold}
 article sup{font-weight:bold;color:var(--wine);margin-right:6px}
-#talk{position:fixed;right:12px;bottom:12px;width:46px;height:46px;min-height:46px;opacity:.75;border-radius:50%;font-size:22px;padding:0;background:#7a1f2b;border:2px solid var(--gold)}
 main{padding-bottom:80px}
 html,body,dialog{touch-action:pan-x pan-y}
 main button,main input,main textarea,main summary,.prayer summary,dialog button,dialog a{font-size:calc(var(--size) * .82)}
@@ -65,6 +64,7 @@ nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
 @media (max-width:520px){header b{display:none}header{gap:6px}header button,header select{font-size:16px;padding:6px 9px}header img{width:48px;height:48px}}
 body{overflow-wrap:break-word}
 button,h1,h2,h3,summary,.prayer li,.prayer p{overflow-wrap:anywhere;min-width:0}
+a.listen-nt{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:12px;margin:10px 0;font-size:calc(var(--size) * .82)}
 </style>
 </head>
 <body>
@@ -81,7 +81,6 @@ button,h1,h2,h3,summary,.prayer li,.prayer p{overflow-wrap:anywhere;min-width:0}
 </header>
 <main id="app"></main>
 <dialog id="pop"></dialog>
-<button id="talk" hidden>💬</button>
 <script src="prayers.js"></script>
 <script>
 // Լեզուն ընտրվում է առաջին էջում, բեռնվում է միայն այդ լեզվի տեքստը
@@ -123,21 +122,19 @@ document.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = n
 document.addEventListener("gesturestart", e => e.preventDefault());
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "night" ? "day" : "night");
 $("home").onclick = home;
-$("talk").onclick = openComments;
 document.documentElement.lang = lang;
 document.title = document.querySelector("header b").textContent = T.title;
 $("home").textContent = "☰ " + T.home;
 $("minus").textContent = T.minus; $("plus").textContent = T.plus;
-$("theme").title = T.theme; $("talk").setAttribute("aria-label", T.feedback); $("audio").textContent = "▶ " + T.listen;
+$("theme").title = T.theme; $("audio").textContent = "▶ " + T.listen;
 [T.slow, T.normal, T.fast].forEach((t, i) => $("speed").options[i].textContent = t);
 
 let speaking = false, paused = false;
 function stop(){ player?.pause(); player = null; speaking = paused = false; speechSynthesis?.cancel(); $("audio").textContent = "▶ " + T.listen }
-function screen(){ $("talk").hidden = false; $("pop").close(); stop(); cur = null; $("audio").hidden = $("speed").hidden = true; app.textContent = ""; scrollTo(0, 0) }
+function screen(){ $("pop").close(); stop(); cur = null; $("audio").hidden = $("speed").hidden = true; app.textContent = ""; scrollTo(0, 0) }
 
 function home(){
   screen();
-  $("talk").hidden = true;
   const langs = el("div", null, {className: "row langs"});
   for (const [code, name] of [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]]) {
     const btn = el("button", name, {lang: code, onclick: () => { save("lang", code); location.reload() }});
@@ -146,6 +143,9 @@ function home(){
   }
   app.append(langs);
   prayerCards();
+  // Նոր Կտակարանի հայերեն ձայնագրությունը մեր մոտ չէ, բացվում է Bible.com-ում
+  if (lang === "hy") app.append(el("a", "🎧 Լսել Նոր Կտակարանը (Bible.com)",
+    {className: "big listen-nt", href: "https://www.bible.com/audio-bible/2860/MAT.1.%D5%86%D4%B7%D4%B1", target: "_blank", rel: "noopener"}));
   const last = load(key("last"));
   if (last && books[last.b]?.chapters[last.c]) app.append(el("button",
     `${T.cont} ${books[last.b].name} ${books[last.b].chapters[last.c].n}:${last.v}`,
@@ -183,23 +183,6 @@ function home(){
   draw(); app.append(search, list);
 }
 
-// Կարծիքները գնում են տիրոջ Telegram-ը՝ օգտանունով, հեռախոսահամարը ծրագրում չկա
-const TELEGRAM_USER = "";
-function openComments(){
-  const pop = $("pop");
-  pop.textContent = "";
-  const text = el("textarea", null, {rows: 4, placeholder: T.feedback}), status = el("p");
-  text.setAttribute("aria-label", T.feedback);
-  const send = el("button", "✈️ " + T.send, {type: "button", className: "big", onclick: () => {
-    const value = text.value.trim();
-    if (!value) return;
-    if (!TELEGRAM_USER) return status.textContent = T.soon;
-    window.open(`https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(value)}`, "_blank", "noopener");
-  }});
-  pop.append(el("h3", T.feedback), text, send, status,
-    el("button", T.close, {type: "button", className: "big", onclick: () => pop.close()}));
-  pop.showModal();
-}
 
 const sections = () => [["❤️", T.hearts], ["👍", T.liked], ["⭐", T.stars], ["🔖", T.marks, "💾"]];
 const marked = r => load(key("marks"), []).filter(m => (m.r || ["🔖"]).includes(r) && books[m.b]?.chapters[m.c]);
