@@ -47,10 +47,24 @@ dialog a{display:flex;align-items:center;justify-content:center;min-height:48px;
 article sup{font-weight:bold;color:var(--wine);margin-right:6px}
 #talk{position:fixed;right:12px;bottom:12px;width:46px;height:46px;min-height:46px;opacity:.75;border-radius:50%;font-size:22px;padding:0;background:#7a1f2b;border:2px solid var(--gold)}
 main{padding-bottom:80px}
+html,body,dialog{touch-action:pan-x pan-y}
+main button,main input,main textarea,main summary,.prayer summary,dialog button,dialog a{font-size:calc(var(--size) * .82)}
+header b{font-size:calc(var(--size) * .9)}
+h1{font-size:calc(var(--size) * 1.45)}h2{font-size:calc(var(--size) * 1.2)}h3{font-size:calc(var(--size) * 1.05)}
+.refs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 10px;font-size:calc(var(--size) * .75)}
+.refs button{font-size:calc(var(--size) * .75);min-height:36px;padding:4px 8px}
+.prayer small{font-size:calc(var(--size) * .6)}
 #sign{float:right;min-height:36px;padding:2px 8px;border:none;color:var(--gold);font-size:20px}
+.prayer{background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:0 10px;margin:10px 0}
+.prayer .row{align-items:flex-start;flex-wrap:nowrap}.prayer details{flex:1;min-width:0}
+.prayer summary{font-size:20px;font-weight:bold;color:var(--wine)}
+.prayer p,.prayer li{font-size:var(--size);line-height:1.7;margin:0 0 .3em}
+.prayer ol{padding-left:1.4em}
+.row .prayer button,.prayer button{flex:0 0 56px;font-size:24px}
 nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
 @media (max-width:520px){header b{display:none}header{gap:6px}header button,header select{font-size:16px;padding:6px 9px}header img{width:48px;height:48px}}
 body{overflow-wrap:break-word}
+button,h1,h2,h3,summary,.prayer li,.prayer p{overflow-wrap:anywhere;min-width:0}
 </style>
 </head>
 <body>
@@ -68,6 +82,7 @@ body{overflow-wrap:break-word}
 <main id="app"></main>
 <dialog id="pop"></dialog>
 <button id="talk" hidden>💬</button>
+<script src="prayers.js"></script>
 <script>
 // Լեզուն ընտրվում է առաջին էջում, բեռնվում է միայն այդ լեզվի տեքստը
 let lang = "hy";
@@ -95,6 +110,17 @@ setSize(load("size", 22));
 setTheme(load("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day"));
 $("minus").onclick = () => setSize(load("size", 22) - 2);
 $("plus").onclick = () => setSize(load("size", 22) + 2);
+// երկու մատով մեծացնել / փոքրացնել տառերը (տեքստը մնում է էկրանի մեջ)
+let pinch = null;
+const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+document.addEventListener("touchstart", e => { if (e.touches.length === 2) pinch = {d: gap(e.touches), size: load("size", 22)} }, {passive: true});
+document.addEventListener("touchmove", e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  setSize(Math.round(pinch.size * gap(e.touches) / pinch.d));
+}, {passive: false});
+document.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null }, {passive: true});
+document.addEventListener("gesturestart", e => e.preventDefault());
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "night" ? "day" : "night");
 $("home").onclick = home;
 $("talk").onclick = openComments;
@@ -119,6 +145,7 @@ function home(){
     langs.append(btn);
   }
   app.append(langs);
+  prayerCards();
   const last = load(key("last"));
   if (last && books[last.b]?.chapters[last.c]) app.append(el("button",
     `${T.cont} ${books[last.b].name} ${books[last.b].chapters[last.c].n}:${last.v}`,
@@ -176,6 +203,51 @@ function openComments(){
 
 const sections = () => [["❤️", T.hearts], ["👍", T.liked], ["⭐", T.stars], ["🔖", T.marks, "💾"]];
 const marked = r => load(key("marks"), []).filter(m => (m.r || ["🔖"]).includes(r) && books[m.b]?.chapters[m.c]);
+
+// Առաջին էջի աղոթքն ու պատվիրանները, ամեն մեկը՝ իր լսելու կոճակով
+const places = (mt, lk, ex, dt) => ({prayer: [[mt + " 6:9–13", "MAT", 6, 9], [lk + " 11:2–4", "LUK", 11, 2]], ten: [[ex + " 20:1–17", "EXO", 20, 1], [dt + " 5:6–21", "DEU", 5, 6]]});
+const REFS = {hy: places("Մատթեոս", "Ղուկաս", "Ելից", "Երկրորդ Օրենք"), ru: places("От Матфея", "От Луки", "Исход", "Второзаконие"), en: places("Matthew", "Luke", "Exodus", "Deuteronomy")};
+function prayerCards(){
+  for (const x of window.PRAYERS[lang]) {
+    const card = el("div", null, {className: "prayer"}), more = el("details"), row = el("div", null, {className: "row"});
+    more.append(el("summary", x.title));
+    const body = el(x.numbered ? "ol" : "div");
+    x.lines.forEach(t => body.append(el(x.numbered ? "li" : "p", t)));
+    more.append(body);
+    if (x.source) more.append(el("small", x.source));
+    const btn = el("button", "🔊", {onclick: () => say(x, btn)});
+    btn.setAttribute("aria-label", `${T.listen}՝ ${x.title}`);
+    row.append(more, btn);
+    card.append(row);
+    // որտեղ է գրված Աստվածաշնչում. սեղմելիս բացվում է գլուխը, եթե այդ լեզվով տեքստը կա
+    const refs = el("div", null, {className: "refs"});
+    refs.append(el("span", "📖"));
+    for (const [label, code, ch, verse] of REFS[lang][x.id]) {
+      const b = books.findIndex(bk => bk.code === code);
+      refs.append(b < 0 ? el("span", label) : el("button", label, {className: "ref", onclick: () => chapter(b, ch - 1, verse)}));
+    }
+    card.append(refs); app.append(card);
+  }
+}
+function say(x, btn){
+  const again = btn.textContent === "■";
+  stop();
+  app.querySelectorAll(".prayer button").forEach(b => b.textContent = "🔊");
+  if (again) return;
+  const done = () => { btn.textContent = "🔊" };
+  btn.textContent = "■";
+  const audio = player = new Audio(`audio/${lang}/${x.id}.mp3`);
+  audio.onended = () => { player = null; done() };
+  audio.play().catch(() => {
+    if (player !== audio) return;
+    player = null;
+    const voice = bestVoice();
+    if (!voice) { done(); return alert(T.novoice) }
+    const u = new SpeechSynthesisUtterance(x.lines.join(" ")); u.voice = voice; u.lang = voice.lang; u.pitch = .9;
+    u.onend = done;
+    speechSynthesis.speak(u);
+  });
+}
 
 function showMarks(r){
   screen();
