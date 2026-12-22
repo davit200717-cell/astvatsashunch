@@ -77,9 +77,9 @@ document.write(`<script src="${lang === "hy" ? "data.js" : "data-" + lang + ".js
 </script>
 <script>
 const T = {
- hy:{save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",listen:"Լսել",pause:"Դադար",resume:"Շարունակել",slow:"Դանդաղ",normal:"Սովորական",fast:"Արագ",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ",novoice:"Այս սարքում հայերեն ձայն չկա։"},
- ru:{save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",listen:"Слушать",pause:"Пауза",resume:"Продолжить",slow:"Медленно",normal:"Обычно",fast:"Быстро",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы",novoice:"На этом устройстве нет русского голоса."},
- en:{save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",listen:"Listen",pause:"Pause",resume:"Resume",slow:"Slow",normal:"Normal",fast:"Fast",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters",novoice:"This device has no English voice."}
+ hy:{save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",hear:"Լսել գլուխը",hearBook:"Լսել ամբողջ գիրքը",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",listen:"Լսել",pause:"Դադար",resume:"Շարունակել",slow:"Դանդաղ",normal:"Սովորական",fast:"Արագ",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ",novoice:"Այս սարքում հայերեն ձայն չկա։"},
+ ru:{save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",hear:"Слушать главу",hearBook:"Слушать всю книгу",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",listen:"Слушать",pause:"Пауза",resume:"Продолжить",slow:"Медленно",normal:"Обычно",fast:"Быстро",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы",novoice:"На этом устройстве нет русского голоса."},
+ en:{save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",hear:"Listen to chapter",hearBook:"Listen to whole book",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",listen:"Listen",pause:"Pause",resume:"Resume",slow:"Slow",normal:"Normal",fast:"Fast",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters",novoice:"This device has no English voice."}
 }[lang];
 const key = k => lang === "hy" ? k : k + "_" + lang;
 // Տեքստը ցուցադրվում է data.js-ից ՝ առանց որևէ փոփոխության (textContent)։
@@ -227,7 +227,7 @@ function openVerse(m, p, text){
     const bm = load(key("bm")), isBm = bm && same(bm, m);
     const bmBtn = el("button", "🔖 " + (isBm ? T.bmSet : T.bm), {type: "button", className: "big", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
     bmBtn.setAttribute("aria-pressed", !!isBm);
-    pop.append(el("h3", ref), el("p", text), react, saveBtn, bmBtn, send, shareChapter(`${bk.name} ${bk.chapters[m.c].n}`, bk.chapters[m.c]),
+    pop.append(el("h3", ref), el("p", text), el("button", "🎧 " + T.hear, {type: "button", className: "big", onclick: () => { pop.close(); listen(false) }}), react, saveBtn, bmBtn, send, shareChapter(`${bk.name} ${bk.chapters[m.c].n}`, bk.chapters[m.c]),
       el("button", T.close, {type: "button", className: "big", onclick: () => pop.close()}));
   };
   draw(); pop.showModal();
@@ -256,7 +256,7 @@ function chapters(b){
   screen();
   const grid = el("div", null, {className: "grid nums"});
   books[b].chapters.forEach((ch, c) => grid.append(el("button", ch.n, {onclick: () => chapter(b, c)})));
-  app.append(el("h1", books[b].name), grid);
+  app.append(el("h1", books[b].name), el("button", "🎧 " + T.hearBook, {className: "big", onclick: () => { chapter(b, 0); listen(true) }}), grid);
 }
 
 // items: {h:"վերնագիր"} կամ [համար, տեքստ]
@@ -295,34 +295,58 @@ addEventListener("scroll", () => {
 }, {passive: true});
 
 // Ձայն. նախ audio/գիրք-գլուխ.mp3 (1-ից համարակալած), չլինելու դեպքում ՝ սարքի հայերեն ձայնը
-$("audio").onclick = () => {
-  const btn = $("audio"), rate = +$("speed").value;
-  if (player || speaking) {
-    paused = !paused;
-    if (player) paused ? player.pause() : player.play();
-    else paused ? speechSynthesis.pause() : speechSynthesis.resume();
-    btn.textContent = paused ? "▶ " + T.resume : "❚❚ " + T.pause;
-    return;
-  }
-  const {b, c, ch} = cur;
+// Ձայն. նախ audio/լեզու/գիրք-գլուխ.mp3 (մարդու ձայնագրություն), չլինելու դեպքում ՝ սարքի լավագույն ձայնը
+let wholeBook = false;
+// Անգլերեն Նոր Կտակարանը կարդում է մարդ (FCBH ձայնագրություն, ebible.org)
+const NT_AUDIO = "Matthew Mark Luke John Acts Romans 1Corinthians 2Corinthians Galatians Ephesians Philippians Colossians 1Thess 2Thess 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation".split(" ");
+function audioUrl(b, c){
+  const nt = books.filter(x => x.t === "new").indexOf(books[b]), two = n => String(n).padStart(2, "0");
+  if (lang === "en" && nt >= 0) return `https://ebible.org/eng-web/mp3/${two(nt + 1)}_${two(c + 1)}_${NT_AUDIO[nt]}.mp3`;
+  return `audio/${lang}/${b + 1}-${c + 1}.mp3`;
+}
+speechSynthesis?.getVoices();
+function bestVoice(){
+  // բնական և տղամարդու ձայները նախընտրելի են
+  const score = v => (/natural|neural|premium|enhanced|online/i.test(v.name) ? 4 : 0)
+    + (/dmitry|pavel|yuri|hayk|guy|davis|andrew|brian|christopher|daniel|aaron|\bmale/i.test(v.name) ? 2 : 0);
+  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => score(b) - score(a))[0];
+}
+function finished(){
+  const {b, c} = cur, more = wholeBook && c + 1 < books[b].chapters.length;
+  stop();
+  if (more) { chapter(b, c + 1); listen(true) }
+}
+function listen(book){
+  stop();
+  wholeBook = book;
+  const btn = $("audio"), rate = +$("speed").value, {b, c, ch} = cur;
   btn.textContent = "❚❚ " + T.pause;
-  player = new Audio(`audio/${lang}/${b + 1}-${c + 1}.mp3`);
-  player.playbackRate = rate;
-  player.onended = stop;
-  player.play().catch(() => {
+  const audio = player = new Audio(audioUrl(b, c));
+  audio.playbackRate = rate;
+  audio.onended = finished;
+  audio.play().catch(() => {
+    if (player !== audio) return;
     player = null;
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(lang));
+    const voice = bestVoice();
     if (!voice) { stop(); return alert(T.novoice) }
     speaking = true;
-    const parts = ch.items.map(it => it.h ?? it[1]);
+    const parts = ch.items.map(it => it.h ?? it[1]).filter(Boolean);
     parts.forEach((t, i) => {
-      const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = rate;
-      if (i === parts.length - 1) u.onend = stop;
+      const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = rate; u.pitch = .9;
+      // կանգնեցնելուց հետո եկող ազդանշանը անտեսվում է
+      if (i === parts.length - 1) u.onend = () => { if (speaking && cur?.ch === ch) finished() };
       speechSynthesis.speak(u);
     });
   });
+}
+$("audio").onclick = () => {
+  if (!player && !speaking) return listen(false);
+  paused = !paused;
+  if (player) paused ? player.pause() : player.play();
+  else paused ? speechSynthesis.pause() : speechSynthesis.resume();
+  $("audio").textContent = paused ? "▶ " + T.resume : "❚❚ " + T.pause;
 };
-$("speed").onchange = () => { if (player) player.playbackRate = +$("speed").value; else if (speaking) { stop(); $("audio").click() } };
+$("speed").onchange = () => { if (player) player.playbackRate = +$("speed").value; else if (speaking) { listen(wholeBook) } };
 home();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
