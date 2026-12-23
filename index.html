@@ -107,6 +107,9 @@ article{touch-action:pan-y}html{overscroll-behavior-x:none}
 a.wa{display:block;text-align:center;margin:10px 0 24px;padding:12px;border:2px solid var(--gold);border-radius:14px;font-weight:bold;font-size:var(--size);color:inherit;text-decoration:none}
 .controw .searches{margin:0;flex:0 0 150px;gap:6px}.controw .resume{padding:8px 10px;gap:8px}main .controw .searches button{justify-content:center;padding:4px 1px}.controw .searches .ico{font-size:24px}.controw .searches small{font-size:11px}
 .menu{gap:6px}main .menu button{flex-direction:row;justify-content:center;gap:4px;padding:3px 2px;min-height:40px;border-width:1px;border-radius:10px}.menu .ico{font-size:16px}.menu small{font-size:11px}
+.menu{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}main .menu button{flex-direction:column;gap:0;min-height:46px}
+.note{margin:10px 0;border:2px solid var(--gold);border-radius:14px;padding:8px}.note textarea{box-sizing:border-box;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:var(--size);resize:vertical}
+.note .bar{display:flex;align-items:center;gap:8px}.note .bar small{flex:1}.noteinfo{font-size:.9em;text-align:center}
 </style>
 </head>
 <body>
@@ -202,7 +205,7 @@ addEventListener("popstate", e => {
   if (!e.state) return;
   restoring = true;
   const [name, ...args] = e.state.s;
-  ({home, showMarks, chapters, chapter, words, plan, guide, prayersPage, about})[name](...args);
+  ({home, showMarks, chapters, chapter, words, plan, guide, prayersPage, about, notepad})[name](...args);
   restoring = false;
   scrollTo(0, e.state.y);
 });
@@ -211,7 +214,7 @@ addEventListener("popstate", e => {
 let installEvent = null;
 const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e });
-addEventListener("appinstalled", () => { installEvent = null; document.querySelector("button.install")?.remove(); document.querySelector(".tiles")?.classList.remove("four") });
+addEventListener("appinstalled", () => { installEvent = null; document.querySelector("button.install")?.remove() });
 const INSTALL = {
   hy: {btn: "Ներբեռնել հեռախոսի էկրանին", ios: "iPhone-ում բացեք էջը Safari-ով, սեղմեք ներքևի «Կիսվել» ⬆️ կոճակը և ընտրեք «Add to Home Screen» (Ավելացնել հիմնական էկրանին)։", other: "Բացեք էջը Chrome-ով, սեղմեք ⋮ ընտրացանկը և ընտրեք «Տեղադրել հավելվածը» կամ «Ավելացնել հիմնական էկրանին»։"},
   ru: {btn: "Установить на экран телефона", ios: "На iPhone откройте страницу в Safari, нажмите «Поделиться» ⬆️ и выберите «На экран „Домой“».", other: "Откройте страницу в Chrome, нажмите меню ⋮ и выберите «Установить приложение» или «Добавить на главный экран»."},
@@ -249,11 +252,9 @@ function home(){
     btn.append(top, el("small", title));
     tiles.append(btn);
   }
-  if (!installed()) {  // 📲 աստղերի կողքին
-    const get = el("button", null, {type: "button", className: "install", onclick: install}), ic = el("span", null, {className: "top"});
-    ic.append(el("span", "📲", {className: "ico"})); get.append(ic, el("small", {hy: "Ներբեռնել", ru: "Установить", en: "Install"}[lang]));
-    get.setAttribute("aria-label", INSTALL[lang].btn); tiles.append(get); tiles.classList.add("four");
-  }
+  const pad = el("button", null, {type: "button", onclick: () => notepad()}), padTop = el("span", null, {className: "top"});  // 📝 աստղերի կողքին
+  padTop.append(el("span", "📝", {className: "ico"})); pad.append(padTop, el("small", {hy: "Բլոկնոտ", ru: "Блокнот", en: "Notepad"}[lang]));
+  tiles.append(pad); tiles.classList.add("four");
   add(tiles);
   card("", load(key("bm")) || load(key("last")), "📖");
   const pair = (cls, list) => {
@@ -267,7 +268,13 @@ function home(){
   const searches = pair("searches", [["🔍", L.chSearch, () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else { scrollTo(0, 0); search.focus() } }], ["🔎", L.wSearch, () => words()]]);
   const first = rest.querySelector(".resume");  // խոշորացույցները՝ էջանիշի կողքին
   if (first) { const row_ = el("div", null, {className: "controw"}); first.before(row_); row_.append(first, searches) } else add(searches);
-  add(pair("menu", [["📅", L.plan, () => plan()], ["🙏", L.prayers, () => prayersPage()], ["ℹ️", L.about, () => about()]]));
+  const menu = pair("menu", [["🙏", L.prayers, () => prayersPage()], ["📅", L.plan, () => plan()], ["ℹ️", L.about, () => about()]]);
+  if (!installed()) {
+    const get = el("button", null, {type: "button", className: "install", onclick: install});
+    get.append(el("span", "📲", {className: "ico"}), el("small", {hy: "Ներբեռնել", ru: "Установить", en: "Install"}[lang]));
+    get.setAttribute("aria-label", INSTALL[lang].btn); menu.append(get);
+  }
+  add(menu);
   prayerCards(rest);
   const tabs = el("div", null, {className: "tabs"}), shelf = el("div", null, {className: "grid books"});
   const open = t => {
@@ -584,11 +591,11 @@ function prayersPage(){
 }
 
 const ABOUT = {
- hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գլուխ կամ բառ ամբողջ տեքստում", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել, ուղարկել կամ կիսվել նկարով", "Ամբողջ գլուխը կիսվել նկարով (🖼️ վերնագրի կողքին)", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
+ hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գլուխ կամ բառ ամբողջ տեքստում", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել, ուղարկել կամ կիսվել նկարով", "Ամբողջ գլուխը կիսվել նկարով (🖼️ վերնագրի կողքին)", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Գրել նշումներ բլոկնոտում", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
   src: "Աղբյուր", srcText: ["Հայերեն՝ «Արարատ» թարգմանություն, 1896 թ. (հանրային սեփականություն)։ Էլեկտրոնային տեքստը՝ beblia.com, մասամբ ստուգված 1896 թ. տպագրի հետ։", "Ռուսերեն՝ Սինոդալ թարգմանություն (ebible.org)։", "Անգլերեն՝ World English Bible (ebible.org)։", "Տառատեսակ՝ Arian AMU։"], by: "Ստեղծող"},
- ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать главу или слово по всему тексту", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать, отправить или поделиться картинкой", "Делиться всей главой картинкой (🖼️ у заголовка)", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
+ ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать главу или слово по всему тексту", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать, отправить или поделиться картинкой", "Делиться всей главой картинкой (🖼️ у заголовка)", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Писать заметки в блокноте", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
   src: "Источник", srcText: ["Армянский: перевод «Арарат», 1896 г. (общественное достояние). Электронный текст — beblia.com, частично сверен с изданием 1896 г.", "Русский: Синодальный перевод (ebible.org).", "Английский: World English Bible (ebible.org).", "Шрифт: Arian AMU."], by: "Создатель"},
- en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a chapter or a word in the whole text", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy, send or share it as a picture", "Share a whole chapter as pictures (🖼️ next to the title)", "Read everything in a year with a daily plan", "Open prayers by theme", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
+ en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a chapter or a word in the whole text", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy, send or share it as a picture", "Share a whole chapter as pictures (🖼️ next to the title)", "Read everything in a year with a daily plan", "Open prayers by theme", "Write notes in the notepad", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
   src: "Sources", srcText: ["Armenian: “Ararat” translation, 1896 (public domain). Electronic text from beblia.com, partly checked against the 1896 print.", "Russian: Synodal translation (ebible.org).", "English: World English Bible (ebible.org).", "Font: Arian AMU."], by: "Creator"}
 }[lang];
 const AUTHOR = "";  // ստեղծողի անունը (դատարկ՝ չի ցուցադրվում)
@@ -600,6 +607,32 @@ function about(){
   const ask = {hy: "Հարցերի ու առաջարկների համար գրել WhatsApp-ին", ru: "Вопросы и предложения пишите в WhatsApp", en: "Questions and suggestions: write on WhatsApp"}[lang];
   app.append(el("h2", ask), el("a", "💬 WhatsApp 094 66-62-46", {className: "wa", href: "https://wa.me/37494666246?text=" + encodeURIComponent({hy: "Աստվածաշունչ ծրագրից՝ ", ru: "Из приложения «Библия»: ", en: "From the Bible app: "}[lang]), target: "_blank", rel: "noopener"}));
   if (AUTHOR) app.append(el("h2", ABOUT.by), el("p", AUTHOR, {className: "tips"}));
+}
+
+// բլոկնոտ. նշումները պահվում են միայն այս հեռախոսում
+function notepad(){
+  const N = {hy: {title: "Բլոկնոտ", add: "Նոր նշում", ph: "Գրեք ձեր նշումը…", del: "Ջնջել", ask: "Ջնջե՞լ այս նշումը։", info: "Նշումները պահվում են միայն ձեր հեռախոսում, ուրիշները չեն տեսնում։"},
+    ru: {title: "Блокнот", add: "Новая запись", ph: "Напишите заметку…", del: "Удалить", ask: "Удалить эту запись?", info: "Записи хранятся только на вашем телефоне, другие их не видят."},
+    en: {title: "Notepad", add: "New note", ph: "Write your note…", del: "Delete", ask: "Delete this note?", info: "Notes are kept only on your phone; others cannot see them."}}[lang];
+  page("notepad", N.title);
+  const notes = load("notes", []), list = el("div"), store = () => save("notes", notes);
+  const draw = () => {
+    list.textContent = "";
+    notes.forEach((n, i) => {
+      const card = el("div", null, {className: "note"}), area = el("textarea", null, {value: n.text, placeholder: N.ph, rows: 4}), bar = el("div", null, {className: "bar"});
+      area.setAttribute("aria-label", N.title);
+      area.oninput = () => { n.text = area.value; store() };
+      const share = el("button", "↪️", {type: "button", onclick: async () => {
+        try { if (navigator.share) await navigator.share({text: area.value}); else await navigator.clipboard.writeText(area.value) } catch {} }});
+      share.title = T.share; share.setAttribute("aria-label", T.share);
+      const del = el("button", "🗑️", {type: "button", onclick: () => { if (area.value.trim() && !confirm(N.ask)) return; notes.splice(i, 1); store(); draw() }});
+      del.title = N.del; del.setAttribute("aria-label", N.del);
+      bar.append(el("small", new Date(n.t).toLocaleDateString({hy: "hy-AM", ru: "ru-RU", en: "en-GB"}[lang])), share, del);
+      card.append(area, bar); list.append(card);
+    });
+  };
+  app.append(el("button", "➕ " + N.add, {type: "button", className: "wide", onclick: () => { notes.unshift({t: Date.now(), text: ""}); store(); draw(); list.querySelector("textarea").focus() }}), el("p", N.info, {className: "noteinfo"}), list);
+  draw();
 }
 
 // գլուխը փոխել մատով սահեցնելով
