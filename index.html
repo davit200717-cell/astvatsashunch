@@ -92,6 +92,18 @@ main .nums button{text-align:center}
 .react{flex-wrap:nowrap;gap:5px}.react button{flex:1;min-width:0;padding:6px 0}
 svg.cont{width:1.7em;height:1.7em;vertical-align:middle}dialog h3{padding:0 44px}dialog button.x{position:sticky;top:0;float:left;z-index:2;margin:-8px 0 0 -8px;width:40px;height:40px;min-height:0;padding:0;font-size:22px;line-height:1;border-radius:50%}.react svg.cont{width:1em;height:1em}.resume .ico svg.cont{width:1.5em;height:1.5em;display:block}
 h1.chead{position:sticky;top:var(--hh,64px);z-index:1;background:var(--bg);margin:0;padding:8px 0;border-bottom:2px solid var(--gold)}article p{scroll-margin-top:130px}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.searches,.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+main .searches button,main .menu button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid var(--gold);border-radius:14px}
+.searches .ico{font-size:28px}.menu .ico{font-size:22px}.searches small,.menu small{font-size:clamp(11px,3.2vw,15px);font-weight:bold;line-height:1.2}
+main button.wide{display:block;width:100%;margin:10px 0;border:2px solid var(--gold);border-radius:14px;font-weight:bold}
+progress{width:100%;height:14px;accent-color:var(--accent)}
+.planrow{display:flex;gap:6px;margin:6px 0}main .planrow button:last-child{flex:1;text-align:left;font-size:15px}
+main .results button,main button.theme{display:block;width:100%;text-align:left;margin:6px 0;border-radius:12px}.results b,.theme b{display:block;color:var(--wine)}.results span{display:block}.theme span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9em}
+.tips{font-size:var(--size);line-height:1.6}
+main h1.chead button.chpic{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:40px;width:42px;padding:0;font-size:20px}h1.chead{text-align:center;padding-left:46px!important;padding-right:46px!important}
+.react button{font-size:clamp(20px,6vw,28px)!important;padding:4px 0!important;gap:0}.react{gap:3px!important}dialog{padding-left:12px;padding-right:12px}
+article{touch-action:pan-y}html{overscroll-behavior-x:none}
 </style>
 </head>
 <body>
@@ -187,11 +199,29 @@ addEventListener("popstate", e => {
   if (!e.state) return;
   restoring = true;
   const [name, ...args] = e.state.s;
-  ({home, showMarks, chapters, chapter})[name](...args);
+  ({home, showMarks, chapters, chapter, words, plan, guide, prayersPage, about})[name](...args);
   restoring = false;
   scrollTo(0, e.state.y);
 });
 
+// 📲 ծրագիրը դնել հեռախոսի էկրանին
+let installEvent = null;
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e });
+addEventListener("appinstalled", () => { installEvent = null; document.querySelector("button.install")?.remove(); document.querySelector(".tiles")?.classList.remove("four") });
+const INSTALL = {
+  hy: {btn: "Ներբեռնել հեռախոսի էկրանին", ios: "iPhone-ում բացեք էջը Safari-ով, սեղմեք ներքևի «Կիսվել» ⬆️ կոճակը և ընտրեք «Add to Home Screen» (Ավելացնել հիմնական էկրանին)։", other: "Բացեք էջը Chrome-ով, սեղմեք ⋮ ընտրացանկը և ընտրեք «Տեղադրել հավելվածը» կամ «Ավելացնել հիմնական էկրանին»։"},
+  ru: {btn: "Установить на экран телефона", ios: "На iPhone откройте страницу в Safari, нажмите «Поделиться» ⬆️ и выберите «На экран „Домой“».", other: "Откройте страницу в Chrome, нажмите меню ⋮ и выберите «Установить приложение» или «Добавить на главный экран»."},
+  en: {btn: "Install on your phone", ios: "On iPhone open this page in Safari, tap Share ⬆️ and choose “Add to Home Screen”.", other: "Open this page in Chrome, tap the ⋮ menu and choose “Install app” or “Add to Home screen”."}
+};
+async function install(){
+  if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return }
+  const pop = $("pop"), t = INSTALL[lang], ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  pop.textContent = "";
+  const x = el("button", "✕", {type: "button", className: "x", onclick: () => pop.close()});
+  x.setAttribute("aria-label", T.close);
+  pop.append(x, el("h3", "📲 " + t.btn), el("p", ios ? t.ios : t.other)); pop.showModal();
+}
 function home(){
   visit("home");
   screen();
@@ -216,13 +246,23 @@ function home(){
     btn.append(top, el("small", title));
     tiles.append(btn);
   }
+  if (!installed()) {  // 📲 աստղերի կողքին
+    const get = el("button", null, {type: "button", className: "install", onclick: install}), ic = el("span", null, {className: "top"});
+    ic.append(el("span", "📲", {className: "ico"})); get.append(ic, el("small", {hy: "Ներբեռնել", ru: "Установить", en: "Install"}[lang]));
+    get.setAttribute("aria-label", INSTALL[lang].btn); tiles.append(get); tiles.classList.add("four");
+  }
   add(tiles);
   card("", load(key("bm")) || load(key("last")), "📖");
-  // «Շարունակել»-ի կողքին՝ մեծ որոնման կոճակ
-  const row_ = el("div", null, {className: "controw"}), first = rest.querySelector(".resume");
-  if (first) { first.before(row_); row_.append(first) } else rest.append(row_);
-  const big = el("button", "🔍", {type: "button", className: "bigfind", onclick: () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else search.focus() }});
-  big.setAttribute("aria-label", T.find); row_.append(big);
+  const pair = (cls, list) => {
+    const row = el("div", null, {className: cls});
+    for (const [icon, text, onclick] of list) {
+      const b = el("button", null, {type: "button", onclick});
+      b.append(el("span", icon, {className: "ico"}), el("small", text)); row.append(b);
+    }
+    return row;
+  };
+  const searches = pair("searches", [["🔍", L.chSearch, () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else { scrollTo(0, 0); search.focus() } }], ["🔎", L.wSearch, () => words()]]);
+  add(searches, pair("menu", [["📅", L.plan, () => plan()], ["🙏", L.prayers, () => prayersPage()], ["ℹ️", L.about, () => about()]]));
   prayerCards(rest);
   const tabs = el("div", null, {className: "tabs"}), shelf = el("div", null, {className: "grid books"});
   const open = t => {
@@ -341,7 +381,9 @@ function openVerse(m, p, text){
       try { await navigator.clipboard.writeText(message); copyBtn.textContent = "✓" } catch { prompt(T.share, message) }
     }});
     copyBtn.title = {hy: "Պատճենել", ru: "Копировать", en: "Copy"}[lang]; copyBtn.setAttribute("aria-label", copyBtn.title);
-    react.append(copyBtn, share);
+    const pic = el("button", "🖼️", {type: "button", onclick: () => pictures(ref, [text], true)});
+    pic.title = L.picture; pic.setAttribute("aria-label", L.picture);
+    react.append(copyBtn, pic, share);
     const bm = load(key("bm")), isBm = bm && same(bm, m);
     const bmBtn = el("button", "", {type: "button", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
     bmBtn.setAttribute("aria-pressed", !!isBm); bmBtn.title = T.cont.replace(/[՝:]$/, ""); bmBtn.setAttribute("aria-label", bmBtn.title);
@@ -386,7 +428,10 @@ function chapter(b, c, verse){
              el("button", T.chapters, {onclick: () => chapters(b)}),
              next ? el("button", T.next, {onclick: () => chapter(...next)}) : el("span"));
   document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px");
-  app.append(el("h1", `${books[b].name} ${ch.n}`, {className: "chead"}), art, nav);
+  const head = el("h1", `${books[b].name} ${ch.n}`, {className: "chead"});
+  const pic = el("button", "🖼️", {type: "button", className: "chpic", onclick: () => chapterPicture(b, c)});
+  pic.title = L.pictureCh; pic.setAttribute("aria-label", L.pictureCh); head.append(pic);
+  app.append(head, art, nav);
   cur = {b, c, ch, art};
   if (verse != null) art.querySelector(`[data-v="${CSS.escape(String(verse))}"]`)?.scrollIntoView();
   save(key("last"), {b, c, v: verse ?? ch.items.find(Array.isArray)?.[0]});
@@ -398,6 +443,235 @@ addEventListener("scroll", () => {
   const p = [...cur.art.querySelectorAll("p")].find(x => x.getBoundingClientRect().bottom > top + 10);
   if (p) save(key("last"), {b: cur.b, c: cur.c, v: p.dataset.v});
 }, {passive: true});
+
+// ── Բառերով որոնում, տարվա ծրագիր, աղոթքներ, «Մասին», սահեցում, նկարով կիսվել ──
+const L = {
+ hy: {chSearch: "Գլուխների որոնում", wSearch: "Բառերով որոնում", wHint: "Գրեք բառ կամ արտահայտություն", found: "Գտնվեց", first200: "ցույց են տրված առաջին 200-ը",
+  plan: "1 տարվա ծրագիր", prayers: "Աղոթքներ", about: "Ծրագրի մասին", planTitle: "Աստվածաշունչը մեկ տարում", day: "Օր", done: "Կարդացի", readDays: "Կարդացված օրեր", allDays: "Բոլոր օրերը", finished: "Շնորհավորում ենք, ամբողջը կարդացիք։",
+  guide: "Ուղեցույց՝ ինչպես կարդալ ամեն օր", prayersSub: "Աստվածաշնչի աղոթքներն ու խոսքերը ըստ թեմաների", picture: "Կիսվել նկարով", pictureCh: "Գլուխը կիսվել նկարով"},
+ ru: {chSearch: "Поиск глав", wSearch: "Поиск по словам", wHint: "Напишите слово или фразу", found: "Найдено", first200: "показаны первые 200",
+  plan: "План на 1 год", prayers: "Молитвы", about: "О приложении", planTitle: "Вся Библия за год", day: "День", done: "Прочитано", readDays: "Прочитано дней", allDays: "Все дни", finished: "Поздравляем, вы прочитали всё.",
+  guide: "Как читать каждый день", prayersSub: "Молитвы и слова из Библии по темам", picture: "Поделиться картинкой", pictureCh: "Поделиться главой картинкой"},
+ en: {chSearch: "Chapter search", wSearch: "Word search", wHint: "Type a word or phrase", found: "Found", first200: "showing the first 200",
+  plan: "1-year plan", prayers: "Prayers", about: "About", planTitle: "The whole Bible in a year", day: "Day", done: "Done", readDays: "Days read", allDays: "All days", finished: "Congratulations, you have read it all.",
+  guide: "How to read every day", prayersSub: "Prayers and words from the Bible by theme", picture: "Share as picture", pictureCh: "Share chapter as picture"}
+}[lang];
+const norm = t => t.toLowerCase().replace(/[՛՜՞]/g, "").replace(/եւ/g, "և").replace(/աւ/g, "ավ").replace(/է/g, "ե").replace(/ё/g, "е");
+const page = (name, title) => { visit(name); screen(); app.append(el("h1", title)) };
+
+let wordQuery = "";
+function words(){
+  page("words", L.wSearch);
+  const input = el("input", null, {type: "search", className: "search", placeholder: L.wHint, value: wordQuery}), out = el("div");
+  input.setAttribute("aria-label", L.wSearch);
+  let timer;
+  const run = () => {
+    wordQuery = input.value; out.textContent = "";
+    const q = norm(wordQuery.trim());
+    if (q.length < 2) return;
+    let n = 0; const list = el("div", null, {className: "results"});
+    books.forEach((bk, b) => bk.chapters.forEach((ch, c) => ch.items.forEach(it => {
+      if (!Array.isArray(it) || !norm(it[1]).includes(q)) return;
+      if (++n > 200) return;
+      const btn = el("button", null, {type: "button", onclick: () => chapter(b, c, it[0])});
+      btn.append(el("b", `${bk.name} ${ch.n}:${it[0]}`), el("span", it[1]));
+      list.append(btn);
+    })));
+    out.append(el("h3", `${L.found}՝ ${n}` + (n > 200 ? ` (${L.first200})` : "")), list);
+  };
+  input.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 300) };
+  app.append(input, out); run();
+  if (!wordQuery) input.focus();
+}
+
+// տարվա ծրագիր. 66 գրքերը հերթով, 365 օր՝ մոտավորապես հավասար համարներով
+const CANON = "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+function planDays(){
+  const all = [];
+  books.forEach((bk, b) => { if (CANON.includes(bk.code)) bk.chapters.forEach((ch, c) => all.push([b, c, ch.items.filter(Array.isArray).length])) });
+  const total = all.reduce((s, x) => s + x[2], 0), days = [];
+  let i = 0, sum = 0;
+  for (let d = 0; d < 365; d++) {
+    const day = [all[i]]; sum += all[i++][2];
+    while (i < all.length && (d === 364 || (all.length - i > 364 - d && sum + all[i][2] / 2 <= (d + 1) * total / 365))) { day.push(all[i]); sum += all[i++][2] }
+    days.push(day);
+  }
+  return days;
+}
+const dayName = day => {
+  const parts = [];
+  for (const [b, c] of day) {
+    const last = parts[parts.length - 1];
+    if (last && last.b === b) last.to = c; else parts.push({b, from: c, to: c});
+  }
+  return parts.map(p => `${books[p.b].name} ${books[p.b].chapters[p.from].n}` + (p.to > p.from ? `–${books[p.b].chapters[p.to].n}` : "")).join(", ");
+};
+function plan(){
+  page("plan", L.planTitle);
+  const days = planDays(), done = new Set(load("plan", []));
+  const mark = d => { done.has(d) ? done.delete(d) : done.add(d); save("plan", [...done]); const y = scrollY; plan(); scrollTo(0, y) };
+  app.append(el("button", "🧭 " + L.guide, {type: "button", className: "wide", onclick: () => guide()}),
+    el("h3", `${L.readDays}՝ ${done.size} / 365`), el("progress", null, {max: 365, value: done.size}));
+  const today = days.findIndex((_, d) => !done.has(d));
+  if (today < 0) app.append(el("h2", L.finished));
+  else {
+    const card = el("div", null, {className: "prayer today"}), grid = el("div", null, {className: "grid"});
+    for (const [b, c] of days[today]) grid.append(el("button", `${books[b].name} ${books[b].chapters[c].n}`, {type: "button", onclick: () => chapter(b, c)}));
+    card.append(el("h2", `${L.day} ${today + 1}`), grid, el("button", "✓ " + L.done, {type: "button", className: "wide", onclick: () => mark(today)}));
+    app.append(card);
+  }
+  const all = el("details", null, {className: "prayer"});
+  all.append(el("summary", L.allDays));
+  all.ontoggle = () => {
+    if (!all.open || all.children.length > 1) return;
+    days.forEach((day, d) => {
+      const row = el("div", null, {className: "planrow"});
+      const tick = el("button", done.has(d) ? "✅" : "⬜", {type: "button", onclick: () => mark(d)});
+      tick.setAttribute("aria-label", `${L.done} ${d + 1}`);
+      row.append(tick, el("button", `${L.day} ${d + 1} · ${dayName(day)}`, {type: "button", onclick: () => chapter(day[0][0], day[0][1])}));
+      all.append(row);
+    });
+  };
+  app.append(all);
+}
+const GUIDE = {
+ hy: ["Ընտրեք մեկ հաստատուն ժամ (օրինակ՝ առավոտյան կամ քնելուց առաջ) և ամեն օր նույն ժամին կարդացեք։", "Սկսելուց առաջ կարճ աղոթեք, որ հասկանաք կարդացածը։", "Կարդացեք հանգիստ, առանց շտապելու։ Օրվա բաժինը տևում է մոտ 10–15 րոպե։", "Կարդալուց հետո ինքներդ Ձեզ հարցրեք. ի՞նչ եմ իմանում Աստծու մասին, և ի՞նչ կարող եմ այսօր կիրառել։", "Դուր եկած համարը նշեք ⭐-ով կամ ուղարկեք մտերիմին։", "Եթե օր եք բաց թողել, մի՛ հուսահատվեք. շարունակեք այնտեղից, որտեղ կանգնել եք։", "Եթե նոր եք սկսում, կարող եք նախ կարդալ Յովհաննեսի Աւետարանը, հետո Սաղմոսները։", "Կարդացածի մասին խոսեք ընտանիքի կամ ընկերների հետ. այդպես ավելի լավ կհիշվի։"],
+ ru: ["Выберите постоянное время (например, утром или перед сном) и читайте каждый день в это время.", "Перед чтением коротко помолитесь о понимании.", "Читайте спокойно, не спеша. Дневная часть занимает примерно 10–15 минут.", "После чтения спросите себя: что я узнал о Боге и что могу применить сегодня?", "Отметьте понравившийся стих ⭐ или отправьте его близкому.", "Если пропустили день, не унывайте: продолжайте с того места, где остановились.", "Если вы только начинаете, прочтите сначала Евангелие от Иоанна, затем Псалмы.", "Обсуждайте прочитанное с семьёй или друзьями: так лучше запоминается."],
+ en: ["Choose a fixed time (for example morning or before sleep) and read at that time every day.", "Say a short prayer for understanding before you start.", "Read calmly, without hurry. A day’s portion takes about 10–15 minutes.", "Afterwards ask yourself: what did I learn about God, and what can I apply today?", "Mark a verse you like with ⭐ or send it to someone close.", "If you miss a day, do not give up: continue from where you stopped.", "If you are new, you can first read the Gospel of John, then the Psalms.", "Talk about what you read with family or friends; you will remember it better."]
+}[lang];
+function guide(){
+  page("guide", L.guide);
+  const list = el("ol", null, {className: "tips"}); GUIDE.forEach(t => list.append(el("li", t)));
+  app.append(list, el("button", "📅 " + L.plan, {type: "button", className: "wide", onclick: () => plan()}));
+}
+
+// թեմաներով աղոթքներ. միայն Աստվածաշնչի գլուխներ (համարակալումը՝ հայերեն/անգլերեն տեքստինը)
+const THEMES = [
+ ["🌅", {hy: "Առավոտյան", ru: "Утренние", en: "Morning"}, ["PSA 5", "PSA 63"]],
+ ["🌙", {hy: "Երեկոյան", ru: "Вечерние", en: "Evening"}, ["PSA 4", "PSA 141"]],
+ ["🛡️", {hy: "Պաշտպանության համար", ru: "О защите", en: "Protection"}, ["PSA 91", "PSA 121"]],
+ ["🤲", {hy: "Նեղության և վախի ժամանակ", ru: "В беде и страхе", en: "In trouble and fear"}, ["PSA 23", "PSA 27", "PSA 142"]],
+ ["💧", {hy: "Ներման համար", ru: "О прощении", en: "Forgiveness"}, ["PSA 51", "PSA 32", "PSA 130"]],
+ ["🙌", {hy: "Գոհություն", ru: "Благодарение", en: "Thanksgiving"}, ["PSA 103", "PSA 100"]],
+ ["🩺", {hy: "Հիվանդության ժամանակ", ru: "В болезни", en: "In sickness"}, ["PSA 6", "PSA 41"]],
+ ["👨‍👩‍👧", {hy: "Ընտանիքի համար", ru: "О семье", en: "Family"}, ["PSA 127", "PSA 128"]],
+ ["🧭", {hy: "Իմաստության և առաջնորդության համար", ru: "О мудрости и водительстве", en: "Wisdom and guidance"}, ["PSA 25", "JAS 1"]],
+ ["🕊️", {hy: "Հույս և սեր", ru: "Надежда и любовь", en: "Hope and love"}, ["PSA 42", "ROM 8", "1CO 13"]]
+];
+function prayersPage(){
+  page("prayersPage", L.prayers);
+  app.append(el("h3", L.prayersSub));
+  for (const [icon, title, refs] of THEMES) {
+    const card = el("details", null, {className: "prayer"});
+    card.append(el("summary", `${icon} ${title[lang]}`));
+    for (const ref of refs) {
+      const [code, num] = ref.split(" ");
+      const n = lang === "ru" && code === "PSA" && num >= 10 && num <= 146 ? num - 1 : +num;  // Սինոդալ համարակալում
+      const b = books.findIndex(x => x.code === code), c = b < 0 ? -1 : books[b].chapters.findIndex(x => +x.n === n);
+      if (c < 0) continue;
+      const first = books[b].chapters[c].items.find(Array.isArray);
+      const btn = el("button", null, {type: "button", className: "theme", onclick: () => chapter(b, c)});
+      btn.append(el("b", `${books[b].name} ${n}`), el("span", first[1]));
+      card.append(btn);
+    }
+    app.append(card);
+  }
+}
+
+const ABOUT = {
+ hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գլուխ կամ բառ ամբողջ տեքստում", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել, ուղարկել կամ կիսվել նկարով", "Ամբողջ գլուխը կիսվել նկարով (🖼️ վերնագրի կողքին)", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
+  src: "Աղբյուր", srcText: ["Հայերեն՝ «Արարատ» թարգմանություն, 1896 թ. (հանրային սեփականություն)։ Էլեկտրոնային տեքստը՝ beblia.com, մասամբ ստուգված 1896 թ. տպագրի հետ։", "Ռուսերեն՝ Սինոդալ թարգմանություն (ebible.org)։", "Անգլերեն՝ World English Bible (ebible.org)։", "Տառատեսակ՝ Arian AMU։"], by: "Ստեղծող"},
+ ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать главу или слово по всему тексту", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать, отправить или поделиться картинкой", "Делиться всей главой картинкой (🖼️ у заголовка)", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
+  src: "Источник", srcText: ["Армянский: перевод «Арарат», 1896 г. (общественное достояние). Электронный текст — beblia.com, частично сверен с изданием 1896 г.", "Русский: Синодальный перевод (ebible.org).", "Английский: World English Bible (ebible.org).", "Шрифт: Arian AMU."], by: "Создатель"},
+ en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a chapter or a word in the whole text", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy, send or share it as a picture", "Share a whole chapter as pictures (🖼️ next to the title)", "Read everything in a year with a daily plan", "Open prayers by theme", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
+  src: "Sources", srcText: ["Armenian: “Ararat” translation, 1896 (public domain). Electronic text from beblia.com, partly checked against the 1896 print.", "Russian: Synodal translation (ebible.org).", "English: World English Bible (ebible.org).", "Font: Arian AMU."], by: "Creator"}
+}[lang];
+const AUTHOR = "";  // ստեղծողի անունը (դատարկ՝ չի ցուցադրվում)
+function about(){
+  page("about", L.about);
+  const list = el("ul", null, {className: "tips"}); ABOUT.list.forEach(t => list.append(el("li", t)));
+  app.append(el("h2", ABOUT.can), list, el("h2", ABOUT.src));
+  ABOUT.srcText.forEach(t => app.append(el("p", t, {className: "tips"})));
+  if (AUTHOR) app.append(el("h2", ABOUT.by), el("p", AUTHOR, {className: "tips"}));
+}
+
+// գլուխը փոխել մատով սահեցնելով
+let swipe = null;
+document.addEventListener("touchstart", e => { swipe = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now()} : null }, {passive: true});
+document.addEventListener("touchend", e => {
+  if (!swipe || !cur || $("pop").open || e.touches.length) return;
+  const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y, quick = Date.now() - swipe.t < 700;
+  swipe = null;
+  if (!quick || Math.abs(dx) < 80 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const nav = app.querySelector("nav"), btn = dx < 0 ? nav?.lastElementChild : nav?.firstElementChild;
+  if (btn?.tagName === "BUTTON") btn.click();
+}, {passive: true});
+
+// նկարով կիսվել (1080×1350). երկար տեքստը բաժանվում է մի քանի նկարի
+async function pictures(title, paragraphs, single){
+  const W = 1080, H = single ? 1350 : 1920, M = 90, family = getComputedStyle(document.body).fontFamily;
+  await Promise.all([document.fonts.load(`40px ${family}`), document.fonts.load(`bold 56px ${family}`)]).catch(() => {});
+  const probe = document.createElement("canvas").getContext("2d");
+  const wrap = size => {
+    probe.font = `${size}px ${family}`;
+    const lines = [];
+    for (const p of paragraphs) {
+      let line = "";
+      for (const word of p.split(/\s+/)) {
+        const next = line ? line + " " + word : word;
+        if (line && probe.measureText(next).width > W - 2 * M) { lines.push(line); line = word } else line = next;
+      }
+      lines.push(line);
+    }
+    return lines;
+  };
+  let size = single ? 64 : 38, lines = wrap(size);
+  const room = () => Math.floor((H - 380) / (size * 1.55));
+  while (single && size > 32 && lines.length > room()) lines = wrap(size -= 2);
+  const pages = Math.ceil(lines.length / room()), files = [];
+  for (let i = 0; i < pages; i++) {
+    const canvas = Object.assign(document.createElement("canvas"), {width: W, height: H}), g = canvas.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#14503c"); bg.addColorStop(1, "#0a2c21");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#d9b45b"; g.lineWidth = 6; g.strokeRect(34, 34, W - 68, H - 68); g.lineWidth = 2; g.strokeRect(50, 50, W - 100, H - 100);
+    g.textAlign = "center"; g.fillStyle = "#d9b45b"; g.font = `bold 56px ${family}`; g.fillText(title, W / 2, 170, W - 2 * M);
+    g.fillRect(W / 2 - 120, 205, 240, 3);
+    g.fillStyle = "#fff6da"; g.font = `${size}px ${family}`;
+    const part = lines.slice(i * room(), (i + 1) * room());
+    let y = single ? 250 + (H - 420 - part.length * size * 1.55) / 2 + size : 270 + size;
+    g.textAlign = single ? "center" : "left";
+    for (const line of part) { g.fillText(line, single ? W / 2 : M, y, W - 2 * M); y += size * 1.55 }
+    g.textAlign = "center"; g.fillStyle = "#d9b45b"; g.font = `34px ${family}`;
+    g.fillText(T.title + (pages > 1 ? `  ·  ${i + 1}/${pages}` : ""), W / 2, H - 90);
+    const blob = await new Promise(ok => canvas.toBlob(ok, "image/png"));
+    files.push(new File([blob], `bible-${i + 1}.png`, {type: "image/png"}));
+  }
+  try {
+    if (navigator.canShare?.({files})) await navigator.share({files});
+    else for (const f of files) { const a = el("a", null, {href: URL.createObjectURL(f), download: f.name}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
+  } catch {}
+}
+const chapterPicture = (b, c) => pictures(`${books[b].name} ${books[b].chapters[c].n}`,
+  books[b].chapters[c].items.filter(it => Array.isArray(it) && it[1].trim()).map(it => `${it[0]} ${it[1]}`), false);
+
+// ինտերնետ լինելիս պահել բոլոր ֆայլերի նոր տարբերակը և թարմացնել բաց ծրագիրը
+if (location.protocol.startsWith("http")) {
+  let version = null;
+  const check = async () => {
+    try {
+      const text = await (await fetch("index.html", {cache: "no-cache"})).text();
+      if (version && text !== version) {
+        if (cur) sessionStorage.setItem("open", JSON.stringify([books[cur.b].code, cur.c]));
+        location.reload();
+      }
+      version = text;
+    } catch {}
+  };
+  check();
+  addEventListener("online", check);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("pop").open) check() });
+  setTimeout(() => ["data.js", "data-ru.js", "data-en.js", "prayers.js"].forEach(f => fetch(f).catch(() => {})), 6000);
+}
 
 home();
 const open_ = JSON.parse(sessionStorage.getItem("open") || "null"); sessionStorage.removeItem("open");
