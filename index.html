@@ -90,7 +90,8 @@ main .nums button{text-align:center}
 [hidden]{display:none!important}
 .controw{display:flex;gap:8px;align-items:stretch;margin:8px 0}.controw .resume{flex:1;min-width:0;margin:0}main .controw .bigfind{flex:0 0 84px;font-size:36px;border:2px solid var(--gold);border-radius:16px}.controw .bigfind:only-child{flex:1}
 .react{flex-wrap:nowrap;gap:5px}.react button{flex:1;min-width:0;padding:6px 0}
-svg.cont{width:1.7em;height:1.7em;vertical-align:middle}dialog h3{padding:0 44px}main ~ dialog button.x,dialog button.x{position:absolute;top:8px;left:8px;width:40px;height:40px;min-height:0;padding:0;font-size:22px;line-height:1;border-radius:50%}.react svg.cont{width:1em;height:1em}.resume .ico svg.cont{width:1.5em;height:1.5em;display:block}
+svg.cont{width:1.7em;height:1.7em;vertical-align:middle}dialog h3{padding:0 44px}dialog button.x{position:sticky;top:0;float:left;z-index:2;margin:-8px 0 0 -8px;width:40px;height:40px;min-height:0;padding:0;font-size:22px;line-height:1;border-radius:50%}.react svg.cont{width:1em;height:1em}.resume .ico svg.cont{width:1.5em;height:1.5em;display:block}
+h1.chead{position:sticky;top:var(--hh,64px);z-index:1;background:var(--bg);margin:0;padding:8px 0;border-bottom:2px solid var(--gold)}article p{scroll-margin-top:130px}
 </style>
 </head>
 <body>
@@ -384,7 +385,8 @@ function chapter(b, c, verse){
   nav.append(prev ? el("button", T.prev, {onclick: () => chapter(...prev)}) : el("span"),
              el("button", T.chapters, {onclick: () => chapters(b)}),
              next ? el("button", T.next, {onclick: () => chapter(...next)}) : el("span"));
-  app.append(el("h1", `${books[b].name} ${ch.n}`), art, nav);
+  document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px");
+  app.append(el("h1", `${books[b].name} ${ch.n}`, {className: "chead"}), art, nav);
   cur = {b, c, ch, art};
   if (verse != null) art.querySelector(`[data-v="${CSS.escape(String(verse))}"]`)?.scrollIntoView();
   save(key("last"), {b, c, v: verse ?? ch.items.find(Array.isArray)?.[0]});
@@ -392,7 +394,7 @@ function chapter(b, c, verse){
 
 addEventListener("scroll", () => {
   if (!cur) return;
-  const top = document.querySelector("header").offsetHeight;
+  const top = document.querySelector("h1.chead").getBoundingClientRect().bottom;
   const p = [...cur.art.querySelectorAll("p")].find(x => x.getBoundingClientRect().bottom > top + 10);
   if (p) save(key("last"), {b: cur.b, c: cur.c, v: p.dataset.v});
 }, {passive: true});
