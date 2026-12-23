@@ -105,6 +105,8 @@ main h1.chead button.chpic{position:absolute;right:0;top:50%;transform:translate
 .react button{font-size:clamp(20px,6vw,28px)!important;padding:4px 0!important;gap:0}.react{gap:3px!important}dialog{padding-left:12px;padding-right:12px}
 article{touch-action:pan-y}html{overscroll-behavior-x:none}
 a.wa{display:block;text-align:center;margin:10px 0 24px;padding:12px;border:2px solid var(--gold);border-radius:14px;font-weight:bold;font-size:var(--size);color:inherit;text-decoration:none}
+.controw .searches{margin:0;flex:0 0 150px;gap:6px}.controw .resume{padding:8px 10px;gap:8px}main .controw .searches button{justify-content:center;padding:4px 1px}.controw .searches .ico{font-size:24px}.controw .searches small{font-size:11px}
+.menu{gap:6px}main .menu button{flex-direction:row;justify-content:center;gap:4px;padding:3px 2px;min-height:40px;border-width:1px;border-radius:10px}.menu .ico{font-size:16px}.menu small{font-size:11px}
 </style>
 </head>
 <body>
@@ -263,7 +265,9 @@ function home(){
     return row;
   };
   const searches = pair("searches", [["🔍", L.chSearch, () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else { scrollTo(0, 0); search.focus() } }], ["🔎", L.wSearch, () => words()]]);
-  add(searches, pair("menu", [["📅", L.plan, () => plan()], ["🙏", L.prayers, () => prayersPage()], ["ℹ️", L.about, () => about()]]));
+  const first = rest.querySelector(".resume");  // խոշորացույցները՝ էջանիշի կողքին
+  if (first) { const row_ = el("div", null, {className: "controw"}); first.before(row_); row_.append(first, searches) } else add(searches);
+  add(pair("menu", [["📅", L.plan, () => plan()], ["🙏", L.prayers, () => prayersPage()], ["ℹ️", L.about, () => about()]]));
   prayerCards(rest);
   const tabs = el("div", null, {className: "tabs"}), shelf = el("div", null, {className: "grid books"});
   const open = t => {
