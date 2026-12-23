@@ -65,7 +65,7 @@ h1{font-size:calc(var(--size) * 1.45)}h2{font-size:calc(var(--size) * 1.2)}h3{fo
 .prayer p,.prayer li{font-size:var(--size);line-height:1.7;margin:0 0 .3em}
 .prayer ol{padding-left:1.4em}
 nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
-@media (max-width:520px){header{flex-wrap:wrap;gap:6px;justify-content:space-between;padding:6px 8px}header b{display:none}header button{flex:0 0 auto;font-size:20px;padding:2px 4px;min-height:48px;min-width:46px;white-space:nowrap;overflow-wrap:normal}header img{width:50px;height:50px;flex:0 0 50px}#back,#home{font-size:0}#back::before{content:"←";font-size:22px}#home::before{content:"🏠";font-size:22px}}
+@media (max-width:520px){header{flex-wrap:wrap;gap:6px;justify-content:space-between;padding:6px 8px}header b{display:none}header button{flex:0 0 auto;font-size:20px;padding:2px 4px;min-height:48px;min-width:46px;white-space:nowrap;overflow-wrap:normal}header img{width:50px;height:50px;flex:0 0 50px}#back,#home{font-size:0}#back::before{content:"↩️";font-size:22px}#home::before{content:"🏠";font-size:22px}}
 @media (max-width:345px){header{gap:3px;padding:5px 4px}header button{min-width:40px;font-size:18px}header img{width:44px;height:44px;flex:0 0 44px}}
 body{overflow-wrap:break-word}
 button,h1,h2,h3,summary,.prayer li,.prayer p{overflow-wrap:anywhere;min-width:0}
@@ -74,7 +74,7 @@ main .langs button{border-radius:28px}
 main input.search{font-size:clamp(15px,4.4vw,20px)}
 main .resume{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;text-align:left;background:#d9b45b;color:#0f3d2e;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .resume .ico{font-size:1.6em}.resume span:nth-child(2){flex:1;min-width:0}.resume small{display:block;opacity:.85;font-size:.8em}.resume .go{font-size:2em;line-height:1}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 6px}
 main .tiles button{display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 2px;min-height:44px;border-radius:12px;font-size:15px;line-height:1.2}
 .tiles .top{display:flex;align-items:center;gap:4px}.tiles .ico{font-size:17px}.tiles small{font-size:clamp(9px,2.4vw,12px);line-height:1.2;overflow-wrap:normal;letter-spacing:-.2px}
 .prayer{box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:16px}
@@ -88,6 +88,9 @@ main .grid button{text-align:left;border-radius:12px;padding:8px;font-size:clamp
 .nums button{text-align:center}
 main .nums button{text-align:center}
 [hidden]{display:none!important}
+.controw{display:flex;gap:8px;align-items:stretch;margin:8px 0}.controw .resume{flex:1;min-width:0;margin:0}main .controw .bigfind{flex:0 0 84px;font-size:36px;border:2px solid var(--gold);border-radius:16px}.controw .bigfind:only-child{flex:1}
+.react{flex-wrap:nowrap;gap:5px}.react button{flex:1;min-width:0;padding:6px 0}
+svg.cont{width:1.7em;height:1.7em;vertical-align:middle}dialog h3{padding:0 44px}main ~ dialog button.x,dialog button.x{position:absolute;top:8px;left:8px;width:40px;height:40px;min-height:0;padding:0;font-size:22px;line-height:1;border-radius:50%}.react svg.cont{width:1em;height:1em}.resume .ico svg.cont{width:1.5em;height:1.5em;display:block}
 </style>
 </head>
 <body>
@@ -97,8 +100,8 @@ main .nums button{text-align:center}
   <button id="home" type="button"></button>
   <b>Աստվածաշունչ</b>
   <button id="theme" title="Ցերեկ / գիշեր">☀︎ / ☾</button>
-  <button id="find" type="button">🔍</button>
   <button id="lang" type="button">🌐</button>
+  <button id="share" type="button">↪️</button>
 </header>
 <main id="app"></main>
 <dialog id="pop"></dialog>
@@ -141,6 +144,15 @@ document.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = n
 document.addEventListener("gesturestart", e => e.preventDefault());
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "night" ? "day" : "night");
 $("home").onclick = () => home();
+// ↪️ ծրագրի հղումը փոխանցել ուրիշին
+$("share").title = $("share").ariaLabel = {hy: "Կիսվել", ru: "Поделиться", en: "Share"}[lang];
+$("share").onclick = async () => {
+  const url = "https://davit200717-cell.github.io/astvatsashunch/";
+  try {
+    if (navigator.share) await navigator.share({title: T.title, url});
+    else { await navigator.clipboard.writeText(url); $("share").textContent = "✓"; setTimeout(() => $("share").textContent = "↪️", 2000) }
+  } catch (e) { if (e.name !== "AbortError") prompt($("share").title, url) }
+};
 // 🌐 ամեն հպումով լեզուն փոխվում է. բաց գլուխը նույնն է մնում
 $("lang").title = $("lang").ariaLabel = "Հայերեն / Русский / English";
 $("lang").onclick = () => {
@@ -148,17 +160,11 @@ $("lang").onclick = () => {
   if (cur) sessionStorage.setItem("open", JSON.stringify([books[cur.b].code, cur.c]));
   save("lang", all[(all.indexOf(lang) + 1) % all.length]); location.reload();
 };
-// 🔍 բացում/փակում է որոնումը. ուրիշ էջից նախ գնում է գլխավոր էջ
-$("find").onclick = () => {
-  if (history.state.s[0] !== "home") { home(); scrollTo(0, 0) }
-  const s = document.querySelector("main .search"); s.hidden = !s.hidden;
-  if (s.hidden) { s.value = ""; s.oninput() } else { scrollTo(0, 0); s.focus() }
-};
 $("back").onclick = () => history.back();
 document.documentElement.lang = lang;
 document.title = document.querySelector("header b").textContent = T.title;
-$("home").textContent = "🏠 " + T.home; $("find").title = T.find; $("find").setAttribute("aria-label", T.find);
-$("back").textContent = "← " + T.back;
+$("home").textContent = "🏠 " + T.home;
+$("back").textContent = "↩️ " + T.back;
 
 $("theme").title = T.theme;
 
@@ -198,8 +204,8 @@ function home(){
     if (!m || !books[m.b]?.chapters[m.c]) return;
     const btn = el("button", null, {className: "resume", onclick: () => chapter(m.b, m.c, m.v)});
     const text = el("span");
-    text.append(el("small", small), el("b", `${books[m.b].name} ${books[m.b].chapters[m.c].n}:${m.v}`));
-    btn.append(el("span", icon, {className: "ico"}), text, el("span", "›", {className: "go"}));
+    if (small) text.append(el("small", small)); btn.setAttribute("aria-label", `${T.cont.replace(/[՝:]$/, "")} ${books[m.b].name} ${books[m.b].chapters[m.c].n}:${m.v}`); text.append(el("b", `${books[m.b].name} ${books[m.b].chapters[m.c].n}:${m.v}`));
+    btn.append(contIcon(), text, el("span", "›", {className: "go"}));
     add(btn);
   };
   const tiles = el("div", null, {className: "tiles"});
@@ -209,21 +215,13 @@ function home(){
     btn.append(top, el("small", title));
     tiles.append(btn);
   }
-  // ↪️ ծրագրի հղումը փոխանցել ուրիշին
-  const shareText = {hy: "Կիսվել", ru: "Поделиться", en: "Share"}[lang];
-  const app_ = el("button", null, {type: "button"}), arrow = el("span", null, {className: "top"}), name = el("small", shareText);
-  arrow.append(el("span", "↪️", {className: "ico"})); app_.append(arrow, name);
-  app_.onclick = async () => {
-    const url = "https://davit200717-cell.github.io/astvatsashunch/";
-    try {
-      if (navigator.share) await navigator.share({title: T.title, url});
-      else { await navigator.clipboard.writeText(url); name.textContent = "✓ " + T.copied }
-    } catch (e) { if (e.name !== "AbortError") prompt(shareText, url) }
-  };
-  tiles.append(app_);
   add(tiles);
-  card(T.cont.replace(/[՝:]$/, ""), load(key("last")), "📖");
-  card(T.bm, load(key("bm")), "🔖");
+  card("", load(key("bm")) || load(key("last")), "📖");
+  // «Շարունակել»-ի կողքին՝ մեծ որոնման կոճակ
+  const row_ = el("div", null, {className: "controw"}), first = rest.querySelector(".resume");
+  if (first) { first.before(row_); row_.append(first) } else rest.append(row_);
+  const big = el("button", "🔍", {type: "button", className: "bigfind", onclick: () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else search.focus() }});
+  big.setAttribute("aria-label", T.find); row_.append(big);
   prayerCards(rest);
   const tabs = el("div", null, {className: "tabs"}), shelf = el("div", null, {className: "grid books"});
   const open = t => {
@@ -262,7 +260,11 @@ function home(){
 }
 
 
-const sections = () => [["❤️", T.hearts], ["👍", T.liked], ["⭐", T.stars], ["🔖", T.marks, "💾"]];
+const CONT_SVG = '<svg class="cont" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M5 8.500h19M18.500 3l6 5.500-6 5.500"/>' +
+  '<path d="M16 20c-3-2.800-8-3.400-13-2.400v10c5-1 10-.4 13 2.400 3-2.800 8-3.400 13-2.400v-10c-5-1-10-.4-13 2.400zM16 20v10"/></svg>';
+const contIcon = () => { const x = el("span", null, {className: "ico"}); x.innerHTML = CONT_SVG; return x };
+const sections = () => [["❤️", T.hearts], ["👍", T.liked], ["⭐", T.stars]];
 const marked = r => load(key("marks"), []).filter(m => (m.r || ["🔖"]).includes(r) && books[m.b]?.chapters[m.c]);
 
 // Առաջին էջի աղոթքն ու պատվիրանները, բացվող քարտերով
@@ -312,7 +314,7 @@ function toggle(m, r){
   if (list.length) all.push({b: m.b, c: m.c, v: m.v, r: list});
   save(key("marks"), all);
 }
-function paint(p, m){ const r = reactions(m); p.dataset.r = r.join(""); p.classList.toggle("mark", r.length > 0) }
+function paint(p, m){ const r = reactions(m).filter(x => x !== "🔖"); p.dataset.r = r.join(""); p.classList.toggle("mark", r.length > 0) }
 
 function openVerse(m, p, text){
   const pop = $("pop"), bk = books[m.b], ref = `${bk.name} ${bk.chapters[m.c].n}:${m.v}`, message = `${text}\n— ${ref}`;
@@ -324,43 +326,31 @@ function openVerse(m, p, text){
   };
   const draw = () => {
     pop.textContent = "";
-    const react = el("div", null, {className: "row react"}), send = el("div", null, {className: "row"});
+    const react = el("div", null, {className: "row react"});
     react.append(press("❤️", "❤️", T.heart), press("👍", "👍", T.like), press("⭐", "⭐", T.star));
-    const share = el("button", "📤 " + T.share, {type: "button", onclick: async () => {
+    // ↪️ համարը փոխանցել (եթե սարքը չի կարող, պատճենվում է)
+    const share = el("button", "↪️", {type: "button", onclick: async () => {
       try {
         if (navigator.share) await navigator.share({text: message});
-        else { await navigator.clipboard.writeText(message); share.textContent = "✓ " + T.copied }
+        else { await navigator.clipboard.writeText(message); share.textContent = "✓" }
       } catch {}
     }});
-    send.append(share, el("a", "✉️ " + T.mail, {href: `mailto:?subject=${encodeURIComponent(ref)}&body=${encodeURIComponent(message)}`}));
-    const saveBtn = press("🔖", "💾 " + (reactions(m).includes("🔖") ? T.saved : T.save));
-    saveBtn.className = "big";
+    share.setAttribute("aria-label", T.share);
+    const copyBtn = el("button", "⧉", {type: "button", onclick: async () => {
+      try { await navigator.clipboard.writeText(message); copyBtn.textContent = "✓" } catch { prompt(T.share, message) }
+    }});
+    copyBtn.title = {hy: "Պատճենել", ru: "Копировать", en: "Copy"}[lang]; copyBtn.setAttribute("aria-label", copyBtn.title);
+    react.append(copyBtn, share);
     const bm = load(key("bm")), isBm = bm && same(bm, m);
-    const bmBtn = el("button", "🔖 " + (isBm ? T.bmSet : T.bm), {type: "button", className: "big", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
-    bmBtn.setAttribute("aria-pressed", !!isBm);
-    pop.append(el("h3", ref), el("p", text), react, saveBtn, bmBtn, send, shareChapter(`${bk.name} ${bk.chapters[m.c].n}`, bk.chapters[m.c]),
-      el("button", T.close, {type: "button", className: "big", onclick: () => pop.close()}));
+    const bmBtn = el("button", "", {type: "button", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
+    bmBtn.setAttribute("aria-pressed", !!isBm); bmBtn.title = T.cont.replace(/[՝:]$/, ""); bmBtn.setAttribute("aria-label", bmBtn.title);
+    bmBtn.prepend(contIcon());
+    react.insertBefore(bmBtn, react.children[3]);  // աստղի կողքը
+    pop.append(el("h3", ref), el("p", text), react);
+    const x = el("button", "✕", {type: "button", className: "x", onclick: () => pop.close()});
+    x.setAttribute("aria-label", T.close); pop.prepend(x);
   };
   draw(); pop.showModal();
-}
-
-// ամբողջ գլուխն ուղարկել (հեռախոսի հավելվածներով կամ նամակով)
-function shareChapter(ref, ch){
-  const text = `${ref}\n\n` + ch.items.map(it => it.h ?? `${it[0]} ${it[1]}`.trim()).join("\n");
-  const box = el("div"), row = el("div", null, {className: "row"}), status = el("h3");
-  const copy = async () => { try { await navigator.clipboard.writeText(text); return true } catch { return false } };
-  row.append(
-    el("button", "📤 " + T.sendCh, {onclick: async () => {
-      try { if (navigator.share) await navigator.share({text}); else if (await copy()) status.textContent = "✓ " + T.copied } catch {}
-    }}),
-    el("button", "✉️ " + T.mail, {onclick: async () => {
-      let body = encodeURIComponent(text);
-      // երկար տեքստը նամակի հղման մեջ չի տեղավորվում, ուստի պատճենվում է
-      if (body.length > 1800) { if (!await copy()) return; status.textContent = T.paste; body = "" }
-      location.href = `mailto:?subject=${encodeURIComponent(ref)}&body=${body}`;
-    }}));
-  box.append(row, status);
-  return box;
 }
 
 function chapters(b){
