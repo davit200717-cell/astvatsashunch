@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Աստվածաշունչ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap">
 <link rel="icon" href="logo.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -12,7 +13,7 @@
 :root{--bg:#d3ffae;--card:#eaffd6;--ink:#124a26;--line:#8fe36a;--accent:#17663b;--mark:#fdf0b8;--size:22px;--wine:#7a1f2b;--gold:#b88a22}
 :root[data-theme=night]{--bg:#3f9142;--card:#4ca34c;--ink:#ffffff;--line:#8fd683;--accent:#e4ffc9;--mark:#2f6f2f;--wine:#ffe394;--gold:#e6c36a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif Armenian",Sylfaen,serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif Armenian","Noto Serif",Sylfaen,serif}
 header{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 36px 8px 12px;background:var(--card);border-bottom:3px solid var(--gold)}
 header img{width:52px;height:52px}
 header b{flex:1;font-size:20px}
@@ -51,7 +52,7 @@ main button,main input,main textarea,main summary,.prayer summary,dialog button,
 header b{font-size:calc(var(--size) * .9)}
 h1{font-size:calc(var(--size) * 1.45)}h2{font-size:calc(var(--size) * 1.2)}h3{font-size:calc(var(--size) * 1.05)}
 .refs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 10px;font-size:calc(var(--size) * .75)}
-.refs button{font-size:calc(var(--size) * .75);min-height:36px;padding:4px 8px}
+.refs button{font-size:calc(var(--size) * .75);min-height:36px;padding:4px 8px;flex:0 0 auto;max-width:100%}
 .prayer small{font-size:calc(var(--size) * .6)}
 #sign{float:right;min-height:36px;padding:2px 8px;border:none;color:var(--gold);font-size:20px}
 .prayer{background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:0 10px;margin:10px 0}
@@ -59,7 +60,7 @@ h1{font-size:calc(var(--size) * 1.45)}h2{font-size:calc(var(--size) * 1.2)}h3{fo
 .prayer summary{font-size:20px;font-weight:bold;color:var(--wine)}
 .prayer p,.prayer li{font-size:var(--size);line-height:1.7;margin:0 0 .3em}
 .prayer ol{padding-left:1.4em}
-.row .prayer button,.prayer button{flex:0 0 56px;font-size:24px}
+.prayer .row>button{flex:0 0 56px;font-size:24px}
 nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
 @media (max-width:520px){header b{display:none}header{gap:6px}header button,header select{font-size:16px;padding:6px 9px}header img{width:48px;height:48px}}
 body{overflow-wrap:break-word}
