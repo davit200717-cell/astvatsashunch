@@ -74,7 +74,7 @@ main .langs button{border-radius:28px}
 main input.search{font-size:clamp(15px,4.4vw,20px)}
 main .resume{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;text-align:left;background:#d9b45b;color:#0f3d2e;border:2px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .resume .ico{font-size:1.6em}.resume span:nth-child(2){flex:1;min-width:0}.resume small{display:block;opacity:.85;font-size:.8em}.resume .go{font-size:2em;line-height:1}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 6px}
 main .tiles button{display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 2px;min-height:44px;border-radius:12px;font-size:15px;line-height:1.2}
 .tiles .top{display:flex;align-items:center;gap:4px}.tiles .ico{font-size:17px}.tiles small{font-size:clamp(9px,2.4vw,12px);line-height:1.2;overflow-wrap:normal;letter-spacing:-.2px}
 .prayer{box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:16px}
@@ -209,6 +209,18 @@ function home(){
     btn.append(top, el("small", title));
     tiles.append(btn);
   }
+  // ↪️ ծրագրի հղումը փոխանցել ուրիշին
+  const shareText = {hy: "Կիսվել", ru: "Поделиться", en: "Share"}[lang];
+  const app_ = el("button", null, {type: "button"}), arrow = el("span", null, {className: "top"}), name = el("small", shareText);
+  arrow.append(el("span", "↪️", {className: "ico"})); app_.append(arrow, name);
+  app_.onclick = async () => {
+    const url = "https://davit200717-cell.github.io/astvatsashunch/";
+    try {
+      if (navigator.share) await navigator.share({title: T.title, url});
+      else { await navigator.clipboard.writeText(url); name.textContent = "✓ " + T.copied }
+    } catch (e) { if (e.name !== "AbortError") prompt(shareText, url) }
+  };
+  tiles.append(app_);
   add(tiles);
   card(T.cont.replace(/[՝:]$/, ""), load(key("last")), "📖");
   card(T.bm, load(key("bm")), "🔖");
