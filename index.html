@@ -104,6 +104,7 @@ main .results button,main button.theme{display:block;width:100%;text-align:left;
 main h1.chead button.chpic{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:40px;width:42px;padding:0;font-size:20px}h1.chead{text-align:center;padding-left:46px!important;padding-right:46px!important}
 .react button{font-size:clamp(20px,6vw,28px)!important;padding:4px 0!important;gap:0}.react{gap:3px!important}dialog{padding-left:12px;padding-right:12px}
 article{touch-action:pan-y}html{overscroll-behavior-x:none}
+a.wa{display:block;text-align:center;margin:10px 0 24px;padding:12px;border:2px solid var(--gold);border-radius:14px;font-weight:bold;font-size:var(--size);color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
@@ -592,6 +593,8 @@ function about(){
   const list = el("ul", null, {className: "tips"}); ABOUT.list.forEach(t => list.append(el("li", t)));
   app.append(el("h2", ABOUT.can), list, el("h2", ABOUT.src));
   ABOUT.srcText.forEach(t => app.append(el("p", t, {className: "tips"})));
+  const ask = {hy: "Հարցերի ու առաջարկների համար գրել WhatsApp-ին", ru: "Вопросы и предложения пишите в WhatsApp", en: "Questions and suggestions: write on WhatsApp"}[lang];
+  app.append(el("h2", ask), el("a", "💬 WhatsApp 094 66-62-46", {className: "wa", href: "https://wa.me/37494666246?text=" + encodeURIComponent({hy: "Աստվածաշունչ ծրագրից՝ ", ru: "Из приложения «Библия»: ", en: "From the Bible app: "}[lang]), target: "_blank", rel: "noopener"}));
   if (AUTHOR) app.append(el("h2", ABOUT.by), el("p", AUTHOR, {className: "tips"}));
 }
 
