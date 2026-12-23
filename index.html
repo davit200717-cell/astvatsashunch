@@ -18,6 +18,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Arian AMU","Noto Serif Armenian","Noto Serif",Sylfaen,serif}
 header{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 36px 8px 12px;background:var(--card);border-bottom:3px solid var(--gold)}
 header img{width:52px;height:52px}
+#back,#home{font-weight:bold;border:2px solid var(--gold)}
+#back:disabled{opacity:.4;cursor:default}
 header b{flex:1;font-size:20px}
 button,input{font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:48px}
 select{font:inherit;font-size:18px;min-height:48px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
@@ -70,10 +72,11 @@ button,h1,h2,h3,summary,.prayer li,.prayer p{overflow-wrap:anywhere;min-width:0}
 </head>
 <body>
 <header>
+  <button id="back" type="button" disabled></button>
+  <button id="home" type="button"></button>
   <svg viewBox="0 0 24 32" width="16" height="22" aria-hidden="true" style="position:absolute;top:8px;right:10px;fill:var(--gold)"><path d="M9.5 0h5v8H24v5h-9.5v19h-5V13H0V8h9.5z"/></svg>
   <img src="logo.svg" alt="">
   <b>Աստվածաշունչ</b>
-  <button id="home"></button>
   <button id="minus" title="Փոքրացնել">Ա−</button>
   <button id="plus" title="Մեծացնել">Ա+</button>
   <button id="theme" title="Ցերեկ / գիշեր">☀︎ / ☾</button>
@@ -90,9 +93,9 @@ document.write(`<script src="${lang === "hy" ? "data.js" : "data-" + lang + ".js
 </script>
 <script>
 const T = {
- hy:{save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ"},
- ru:{save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы"},
- en:{save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters"}
+ hy:{back:"Հետ",save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ"},
+ ru:{back:"Назад",save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы"},
+ en:{back:"Back",save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters"}
 }[lang];
 const key = k => lang === "hy" ? k : k + "_" + lang;
 // Տեքստը ցուցադրվում է data.js-ից ՝ առանց որևէ փոփոխության (textContent)։
@@ -120,16 +123,40 @@ document.addEventListener("touchmove", e => {
 document.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null }, {passive: true});
 document.addEventListener("gesturestart", e => e.preventDefault());
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "night" ? "day" : "night");
-$("home").onclick = home;
+$("home").onclick = () => home();
+$("back").onclick = () => history.back();
 document.documentElement.lang = lang;
 document.title = document.querySelector("header b").textContent = T.title;
-$("home").textContent = "☰ " + T.home;
+$("home").textContent = "🏠 " + T.home;
+$("back").textContent = "← " + T.back;
 $("minus").textContent = T.minus; $("plus").textContent = T.plus;
 $("theme").title = T.theme;
 
 function screen(){ $("pop").close(); cur = null; app.textContent = ""; scrollTo(0, 0) }
 
+// Ամեն քայլը պահվում է պատմության մեջ. աշխատում է և՛ «Հետ» կոճակը, և՛ հեռախոսի հետ գնալու կոճակը
+let restoring = false;
+history.scrollRestoration = "manual";
+history.replaceState({s: ["home"], n: 0, y: 0}, "");
+const same_ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function visit(...s){
+  const now = history.state;
+  if (!restoring && !same_(now.s, s)) history.pushState({s, n: now.n + 1, y: 0}, "");
+  $("back").disabled = history.state.n === 0;
+}
+// նոր էջ բացելուց առաջ հիշվում է, թե որտեղ էր կանգնած ընթերցողը
+document.addEventListener("click", () => history.replaceState({...history.state, y: scrollY}, ""), true);
+addEventListener("popstate", e => {
+  if (!e.state) return;
+  restoring = true;
+  const [name, ...args] = e.state.s;
+  ({home, showMarks, chapters, chapter})[name](...args);
+  restoring = false;
+  scrollTo(0, e.state.y);
+});
+
 function home(){
+  visit("home");
   screen();
   const langs = el("div", null, {className: "row langs"});
   for (const [code, name] of [["hy", "Հայերեն"], ["ru", "Русский"], ["en", "English"]]) {
@@ -203,6 +230,7 @@ function prayerCards(){
   }
 }
 function showMarks(r){
+  visit("showMarks", r);
   screen();
   const [, title, icon = r] = sections().find(x => x[0] === r);
   app.append(el("h1", `${icon} ${title}`));
@@ -278,6 +306,7 @@ function shareChapter(ref, ch){
 }
 
 function chapters(b){
+  visit("chapters", b);
   screen();
   const grid = el("div", null, {className: "grid nums"});
   books[b].chapters.forEach((ch, c) => grid.append(el("button", ch.n, {onclick: () => chapter(b, c)})));
@@ -286,6 +315,7 @@ function chapters(b){
 
 // items: {h:"վերնագիր"} կամ [համար, տեքստ]
 function chapter(b, c, verse){
+  visit("chapter", b, c, verse ?? null);
   screen();
   const ch = books[b].chapters[c], art = el("article");
   for (const it of ch.items) {
