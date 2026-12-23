@@ -62,12 +62,10 @@ h1{font-size:calc(var(--size) * 1.45)}h2{font-size:calc(var(--size) * 1.2)}h3{fo
 .prayer summary{font-size:20px;font-weight:bold;color:var(--wine)}
 .prayer p,.prayer li{font-size:var(--size);line-height:1.7;margin:0 0 .3em}
 .prayer ol{padding-left:1.4em}
-.prayer .row>button{flex:0 0 56px;font-size:24px}
 nav{display:flex;justify-content:space-between;gap:8px;margin:24px 0}
-@media (max-width:520px){header b{display:none}header{gap:6px}header button,header select{font-size:16px;padding:6px 9px}header img{width:48px;height:48px}}
+@media (max-width:520px){header b{display:none}header{gap:6px}header button{font-size:16px;padding:6px 9px}header img{width:48px;height:48px}}
 body{overflow-wrap:break-word}
 button,h1,h2,h3,summary,.prayer li,.prayer p{overflow-wrap:anywhere;min-width:0}
-a.listen-nt{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:12px;margin:10px 0;font-size:calc(var(--size) * .82)}
 </style>
 </head>
 <body>
@@ -79,8 +77,6 @@ a.listen-nt{display:block;text-align:center;text-decoration:none;color:var(--ink
   <button id="minus" title="Փոքրացնել">Ա−</button>
   <button id="plus" title="Մեծացնել">Ա+</button>
   <button id="theme" title="Ցերեկ / գիշեր">☀︎ / ☾</button>
-  <button id="audio" hidden>▶ Լսել</button>
-  <select id="speed" aria-label="Ձայնի արագություն" hidden><option value="0.8">Դանդաղ</option><option value="1" selected>Սովորական</option><option value="1.3">Արագ</option></select>
 </header>
 <main id="app"></main>
 <dialog id="pop"></dialog>
@@ -94,16 +90,16 @@ document.write(`<script src="${lang === "hy" ? "data.js" : "data-" + lang + ".js
 </script>
 <script>
 const T = {
- hy:{save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",hear:"Լսել գլուխը",hearBook:"Լսել ամբողջ գիրքը",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",listen:"Լսել",pause:"Դադար",resume:"Շարունակել",slow:"Դանդաղ",normal:"Սովորական",fast:"Արագ",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ",novoice:"Այս սարքում հայերեն ձայն չկա։"},
- ru:{save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",hear:"Слушать главу",hearBook:"Слушать всю книгу",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",listen:"Слушать",pause:"Пауза",resume:"Продолжить",slow:"Медленно",normal:"Обычно",fast:"Быстро",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы",novoice:"На этом устройстве нет русского голоса."},
- en:{save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",hear:"Listen to chapter",hearBook:"Listen to whole book",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",listen:"Listen",pause:"Pause",resume:"Resume",slow:"Slow",normal:"Normal",fast:"Fast",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters",novoice:"This device has no English voice."}
+ hy:{save:"Պահպանել",saved:"Պահպանված է",share:"Ուղարկել",mail:"Նամակով",close:"Փակել",sendCh:"Ուղարկել գլուխը",bm:"Էջանշան",bmSet:"Էջանշանը դրված է",paste:"Գլուխը պատճենվեց, տեղադրեք նամակի մեջ",copied:"Պատճենված է",heart:"Սիրտ",like:"Լայք",liked:"Լայքեր",hearts:"Սրտիկներ",stars:"Աստղեր",feedback:"Գրեք ձեր կարծիքներն ու առաջարկները",send:"Ուղարկել կարծիքը",sent:"Ուղարկված է, շնորհակալություն",fail:"Չստացվեց ուղարկել",owner:"Տիրոջ մուտք",pass:"Գաղտնաբառ",soon:"Կարծիքները դեռ միացված չեն։",star:"Աստղ",title:"Աստվածաշունչ",home:"Գլխավոր",minus:"Ա−",plus:"Ա+",theme:"Ցերեկ / գիշեր",cont:"Շարունակել՝",marks:"Իմ նշումները",search:"Գիրք և գլուխ, օր.՝ Ծննդոց 3",old:"Հին Կտակարան",new:"Նոր Կտակարան",none:"Ոչինչ չգտնվեց",remove:"Հանել",prev:"← Նախորդ",next:"Հաջորդ →",chapters:"Գլուխներ"},
+ ru:{save:"Сохранить",saved:"Сохранено",share:"Отправить",mail:"Письмом",close:"Закрыть",sendCh:"Отправить главу",bm:"Закладка",bmSet:"Закладка поставлена",paste:"Глава скопирована, вставьте её в письмо",copied:"Скопировано",heart:"Сердце",like:"Лайк",liked:"Лайки",hearts:"Сердечки",stars:"Звёзды",feedback:"Напишите ваши отзывы и предложения",send:"Отправить отзыв",sent:"Отправлено, спасибо",fail:"Не удалось отправить",owner:"Вход владельца",pass:"Пароль",soon:"Отзывы пока не подключены.",star:"Звезда",title:"Библия",home:"Главная",minus:"А−",plus:"А+",theme:"День / ночь",cont:"Продолжить:",marks:"Мои закладки",search:"Книга и глава, напр.: Бытие 3",old:"Ветхий Завет",new:"Новый Завет",none:"Ничего не найдено",remove:"Убрать",prev:"← Назад",next:"Далее →",chapters:"Главы"},
+ en:{save:"Save",saved:"Saved",share:"Send",mail:"By e-mail",close:"Close",sendCh:"Send chapter",bm:"Bookmark",bmSet:"Bookmark set",paste:"Chapter copied, paste it into the e-mail",copied:"Copied",heart:"Heart",like:"Like",liked:"Likes",hearts:"Hearts",stars:"Stars",feedback:"Write your feedback and suggestions",send:"Send feedback",sent:"Sent, thank you",fail:"Could not send",owner:"Owner sign-in",pass:"Password",soon:"Feedback is not connected yet.",star:"Star",title:"Holy Bible",home:"Home",minus:"A−",plus:"A+",theme:"Day / night",cont:"Continue:",marks:"My bookmarks",search:"Book and chapter, e.g. Genesis 3",old:"Old Testament",new:"New Testament",none:"Nothing found",remove:"Remove",prev:"← Previous",next:"Next →",chapters:"Chapters"}
 }[lang];
 const key = k => lang === "hy" ? k : k + "_" + lang;
 // Տեքստը ցուցադրվում է data.js-ից ՝ առանց որևէ փոփոխության (textContent)։
 const $ = id => document.getElementById(id), app = $("app"), books = window.BIBLE.books;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
-let cur = null, player = null;
+let cur = null;
 
 const el = (tag, text, props) => Object.assign(document.createElement(tag), text == null ? {} : {textContent: text}, props);
 function setSize(s){ s = Math.min(40, Math.max(18, s)); document.documentElement.style.setProperty("--size", s + "px"); save("size", s) }
@@ -129,12 +125,9 @@ document.documentElement.lang = lang;
 document.title = document.querySelector("header b").textContent = T.title;
 $("home").textContent = "☰ " + T.home;
 $("minus").textContent = T.minus; $("plus").textContent = T.plus;
-$("theme").title = T.theme; $("audio").textContent = "▶ " + T.listen;
-[T.slow, T.normal, T.fast].forEach((t, i) => $("speed").options[i].textContent = t);
+$("theme").title = T.theme;
 
-let speaking = false, paused = false;
-function stop(){ player?.pause(); player = null; speaking = paused = false; speechSynthesis?.cancel(); $("audio").textContent = "▶ " + T.listen }
-function screen(){ $("pop").close(); stop(); cur = null; $("audio").hidden = $("speed").hidden = true; app.textContent = ""; scrollTo(0, 0) }
+function screen(){ $("pop").close(); cur = null; app.textContent = ""; scrollTo(0, 0) }
 
 function home(){
   screen();
@@ -146,9 +139,6 @@ function home(){
   }
   app.append(langs);
   prayerCards();
-  // Նոր Կտակարանի հայերեն ձայնագրությունը մեր մոտ չէ, բացվում է Bible.com-ում
-  if (lang === "hy") app.append(el("a", "🎧 Լսել Նոր Կտակարանը (Bible.com)",
-    {className: "big listen-nt", href: "https://www.bible.com/audio-bible/2860/MAT.1.%D5%86%D4%B7%D4%B1", target: "_blank", rel: "noopener"}));
   const last = load(key("last"));
   if (last && books[last.b]?.chapters[last.c]) app.append(el("button",
     `${T.cont} ${books[last.b].name} ${books[last.b].chapters[last.c].n}:${last.v}`,
@@ -190,21 +180,18 @@ function home(){
 const sections = () => [["❤️", T.hearts], ["👍", T.liked], ["⭐", T.stars], ["🔖", T.marks, "💾"]];
 const marked = r => load(key("marks"), []).filter(m => (m.r || ["🔖"]).includes(r) && books[m.b]?.chapters[m.c]);
 
-// Առաջին էջի աղոթքն ու պատվիրանները, ամեն մեկը՝ իր լսելու կոճակով
+// Առաջին էջի աղոթքն ու պատվիրանները, բացվող քարտերով
 const places = (mt, lk, ex, dt) => ({prayer: [[mt + " 6:9–13", "MAT", 6, 9], [lk + " 11:2–4", "LUK", 11, 2]], ten: [[ex + " 20:1–17", "EXO", 20, 1], [dt + " 5:6–21", "DEU", 5, 6]]});
 const REFS = {hy: places("Մատթեոս", "Ղուկաս", "Ելից", "Երկրորդ Օրենք"), ru: places("От Матфея", "От Луки", "Исход", "Второзаконие"), en: places("Matthew", "Luke", "Exodus", "Deuteronomy")};
 function prayerCards(){
   for (const x of window.PRAYERS[lang]) {
-    const card = el("div", null, {className: "prayer"}), more = el("details"), row = el("div", null, {className: "row"});
+    const card = el("div", null, {className: "prayer"}), more = el("details");
     more.append(el("summary", x.title));
     const body = el(x.numbered ? "ol" : "div");
     x.lines.forEach(t => body.append(el(x.numbered ? "li" : "p", t)));
     more.append(body);
     if (x.source) more.append(el("small", x.source));
-    const btn = el("button", "🔊", {onclick: () => say(x, btn)});
-    btn.setAttribute("aria-label", `${T.listen}՝ ${x.title}`);
-    row.append(more, btn);
-    card.append(row);
+    card.append(more);
     // որտեղ է գրված Աստվածաշնչում. սեղմելիս բացվում է գլուխը, եթե այդ լեզվով տեքստը կա
     const refs = el("div", null, {className: "refs"});
     refs.append(el("span", "📖"));
@@ -215,26 +202,6 @@ function prayerCards(){
     card.append(refs); app.append(card);
   }
 }
-function say(x, btn){
-  const again = btn.textContent === "■";
-  stop();
-  app.querySelectorAll(".prayer button").forEach(b => b.textContent = "🔊");
-  if (again) return;
-  const done = () => { btn.textContent = "🔊" };
-  btn.textContent = "■";
-  const audio = player = new Audio(`audio/${lang}/${x.id}.mp3`);
-  audio.onended = () => { player = null; done() };
-  audio.play().catch(() => {
-    if (player !== audio) return;
-    player = null;
-    const voice = bestVoice();
-    if (!voice) { done(); return alert(T.novoice) }
-    const u = new SpeechSynthesisUtterance(x.lines.join(" ")); u.voice = voice; u.lang = voice.lang; u.pitch = .9;
-    u.onend = done;
-    speechSynthesis.speak(u);
-  });
-}
-
 function showMarks(r){
   screen();
   const [, title, icon = r] = sections().find(x => x[0] === r);
@@ -285,7 +252,7 @@ function openVerse(m, p, text){
     const bm = load(key("bm")), isBm = bm && same(bm, m);
     const bmBtn = el("button", "🔖 " + (isBm ? T.bmSet : T.bm), {type: "button", className: "big", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
     bmBtn.setAttribute("aria-pressed", !!isBm);
-    pop.append(el("h3", ref), el("p", text), el("button", "🎧 " + T.hear, {type: "button", className: "big", onclick: () => { pop.close(); listen(false) }}), react, saveBtn, bmBtn, send, shareChapter(`${bk.name} ${bk.chapters[m.c].n}`, bk.chapters[m.c]),
+    pop.append(el("h3", ref), el("p", text), react, saveBtn, bmBtn, send, shareChapter(`${bk.name} ${bk.chapters[m.c].n}`, bk.chapters[m.c]),
       el("button", T.close, {type: "button", className: "big", onclick: () => pop.close()}));
   };
   draw(); pop.showModal();
@@ -314,7 +281,7 @@ function chapters(b){
   screen();
   const grid = el("div", null, {className: "grid nums"});
   books[b].chapters.forEach((ch, c) => grid.append(el("button", ch.n, {onclick: () => chapter(b, c)})));
-  app.append(el("h1", books[b].name), el("button", "🎧 " + T.hearBook, {className: "big", onclick: () => { chapter(b, 0); listen(true) }}), grid);
+  app.append(el("h1", books[b].name), grid);
 }
 
 // items: {h:"վերնագիր"} կամ [համար, տեքստ]
@@ -340,7 +307,6 @@ function chapter(b, c, verse){
              next ? el("button", T.next, {onclick: () => chapter(...next)}) : el("span"));
   app.append(el("h1", `${books[b].name} ${ch.n}`), art, nav);
   cur = {b, c, ch, art};
-  $("audio").hidden = $("speed").hidden = false;
   if (verse != null) art.querySelector(`[data-v="${CSS.escape(String(verse))}"]`)?.scrollIntoView();
   save(key("last"), {b, c, v: verse ?? ch.items.find(Array.isArray)?.[0]});
 }
@@ -352,59 +318,6 @@ addEventListener("scroll", () => {
   if (p) save(key("last"), {b: cur.b, c: cur.c, v: p.dataset.v});
 }, {passive: true});
 
-// Ձայն. նախ audio/գիրք-գլուխ.mp3 (1-ից համարակալած), չլինելու դեպքում ՝ սարքի հայերեն ձայնը
-// Ձայն. նախ audio/լեզու/գիրք-գլուխ.mp3 (մարդու ձայնագրություն), չլինելու դեպքում ՝ սարքի լավագույն ձայնը
-let wholeBook = false;
-// Անգլերեն Նոր Կտակարանը կարդում է մարդ (FCBH ձայնագրություն, ebible.org)
-const NT_AUDIO = "Matthew Mark Luke John Acts Romans 1Corinthians 2Corinthians Galatians Ephesians Philippians Colossians 1Thess 2Thess 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation".split(" ");
-function audioUrl(b, c){
-  const nt = books.filter(x => x.t === "new").indexOf(books[b]), two = n => String(n).padStart(2, "0");
-  if (lang === "en" && nt >= 0) return `https://ebible.org/eng-web/mp3/${two(nt + 1)}_${two(c + 1)}_${NT_AUDIO[nt]}.mp3`;
-  return `audio/${lang}/${b + 1}-${c + 1}.mp3`;
-}
-speechSynthesis?.getVoices();
-function bestVoice(){
-  // բնական և տղամարդու ձայները նախընտրելի են
-  const score = v => (/natural|neural|premium|enhanced|online/i.test(v.name) ? 4 : 0)
-    + (/dmitry|pavel|yuri|hayk|guy|davis|andrew|brian|christopher|daniel|aaron|\bmale/i.test(v.name) ? 2 : 0);
-  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => score(b) - score(a))[0];
-}
-function finished(){
-  const {b, c} = cur, more = wholeBook && c + 1 < books[b].chapters.length;
-  stop();
-  if (more) { chapter(b, c + 1); listen(true) }
-}
-function listen(book){
-  stop();
-  wholeBook = book;
-  const btn = $("audio"), rate = +$("speed").value, {b, c, ch} = cur;
-  btn.textContent = "❚❚ " + T.pause;
-  const audio = player = new Audio(audioUrl(b, c));
-  audio.playbackRate = rate;
-  audio.onended = finished;
-  audio.play().catch(() => {
-    if (player !== audio) return;
-    player = null;
-    const voice = bestVoice();
-    if (!voice) { stop(); return alert(T.novoice) }
-    speaking = true;
-    const parts = ch.items.map(it => it.h ?? it[1]).filter(Boolean);
-    parts.forEach((t, i) => {
-      const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = rate; u.pitch = .9;
-      // կանգնեցնելուց հետո եկող ազդանշանը անտեսվում է
-      if (i === parts.length - 1) u.onend = () => { if (speaking && cur?.ch === ch) finished() };
-      speechSynthesis.speak(u);
-    });
-  });
-}
-$("audio").onclick = () => {
-  if (!player && !speaking) return listen(false);
-  paused = !paused;
-  if (player) paused ? player.pause() : player.play();
-  else paused ? speechSynthesis.pause() : speechSynthesis.resume();
-  $("audio").textContent = paused ? "▶ " + T.resume : "❚❚ " + T.pause;
-};
-$("speed").onchange = () => { if (player) player.playbackRate = +$("speed").value; else if (speaking) { listen(wholeBook) } };
 home();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
