@@ -118,6 +118,7 @@ main button.daily{background:#ead9b8;color:#3d2b12}:root[data-theme=night] main 
 #grip{position:fixed;right:1px;width:30px;height:76px;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:15px;background:var(--gold);color:#fff;font-size:24px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.85;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #grip[hidden]{display:none}main{padding-right:34px!important}
 ::-webkit-scrollbar{width:16px}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:8px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}.daynav h2{margin:0}main .daynav button{min-width:56px;min-height:48px;font-size:1.3em}main .daynav button:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -180,12 +181,24 @@ $("share").onclick = async () => {
     else { await navigator.clipboard.writeText(url); $("share").textContent = "✓"; setTimeout(() => $("share").textContent = "↪️", 2000) }
   } catch (e) { if (e.name !== "AbortError") prompt($("share").title, url) }
 };
+const ruPsalm = n => n <= 9 ? n : n === 10 ? 9 : n <= 113 ? n - 1 : n <= 115 ? 113 : n === 116 ? 114 : n <= 146 ? n - 1 : n === 147 ? 146 : n;
+const hyPsalm = n => n <= 9 ? n : n <= 112 ? n + 1 : n === 113 ? 114 : n <= 115 ? 116 : n <= 145 ? n + 1 : n <= 147 ? 147 : n;
 // 🌐 ամեն հպումով լեզուն փոխվում է. բաց գլուխը նույնն է մնում
 $("lang").title = $("lang").ariaLabel = "Հայերեն / Русский / English";
 $("lang").onclick = () => {
   const all = ["hy", "ru", "en"];
-  if (cur) sessionStorage.setItem("open", JSON.stringify([books[cur.b].code, cur.c]));
-  save("lang", all[(all.indexOf(lang) + 1) % all.length]); location.reload();
+  const next = all[(all.indexOf(lang) + 1) % all.length];
+  if (cur) {
+    const code = books[cur.b].code;
+    let c = cur.c;
+    if (code === "PSA" && (lang === "ru" || next === "ru")) {  // ռուսերեն սաղմոսների համարակալումը տարբեր է
+      const num = +books[cur.b].chapters[c].n, kept = +sessionStorage.getItem("psalm");
+      if (next === "ru") { sessionStorage.setItem("psalm", num); c = ruPsalm(num) - 1 }
+      else c = (ruPsalm(kept) === num ? kept : hyPsalm(num)) - 1;
+    }
+    sessionStorage.setItem("open", JSON.stringify([code, c]));
+  }
+  save("lang", next); location.reload();
 };
 $("back").onclick = () => history.back();
 document.documentElement.lang = lang;
@@ -213,7 +226,7 @@ addEventListener("popstate", e => {
   if (!e.state) return;
   restoring = true;
   const [name, ...args] = e.state.s;
-  ({home, showMarks, chapters, chapter, words, plan, guide, prayersPage, about, notepad})[name](...args);
+  ({home, showMarks, chapters, chapter, words: home, plan, guide, prayersPage, about, notepad})[name](...args);
   restoring = false;
   scrollTo(0, e.state.y);
 });
@@ -273,10 +286,10 @@ function home(){
     }
     return row;
   };
-  const searches = pair("searches", [["🔍", L.chSearch, () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else { scrollTo(0, 0); search.focus() } }], ["🔎", L.wSearch, () => words()]]);
+  const searches = pair("searches", [["🔍", L.chSearch, () => { search.hidden = !search.hidden; if (search.hidden) { search.value = ""; search.oninput() } else { scrollTo(0, 0); search.focus() } }]]);
   const first = rest.querySelector(".resume");  // խոշորացույցները՝ էջանիշի կողքին
   if (first) { const row_ = el("div", null, {className: "controw"}); first.before(row_); row_.append(first, searches) } else add(searches);
-  const menu = pair("menu", [["🙏", L.prayers, () => prayersPage()], ["📅", L.plan, () => plan()], ["ℹ️", L.about, () => about()]]);
+  const menu = pair("menu", [["🙏", L.prayers, () => prayersPage()], ["📅", L.plan, () => { planDay = null; plan() }], ["ℹ️", L.about, () => about()]]);
   if (!installed()) {
     const get = el("button", null, {type: "button", className: "install", onclick: install});
     get.append(el("span", "📲", {className: "ico"}), el("small", {hy: "Ներբեռնել", ru: "Установить", en: "Install"}[lang]));
@@ -463,43 +476,18 @@ addEventListener("scroll", () => {
 
 // ── Բառերով որոնում, տարվա ծրագիր, աղոթքներ, «Մասին», սահեցում, նկարով կիսվել ──
 const L = {
- hy: {chSearch: "Գլուխների որոնում", wSearch: "Բառերով որոնում", wHint: "Գրեք բառ կամ արտահայտություն", found: "Գտնվեց", first200: "ցույց են տրված առաջին 200-ը",
+ hy: {chSearch: "Գլուխների որոնում",
   plan: "1 տարվա ծրագիր", prayers: "Աղոթքներ", about: "Ծրագրի մասին", planTitle: "Աստվածաշունչը մեկ տարում", day: "Օր", done: "Կարդացի", readDays: "Կարդացված օրեր", allDays: "Բոլոր օրերը", finished: "Շնորհավորում ենք, ամբողջը կարդացիք։",
   guide: "Ուղեցույց՝ ինչպես կարդալ ամեն օր", prayersSub: "Աստվածաշնչի աղոթքներն ու խոսքերը ըստ թեմաների"},
- ru: {chSearch: "Поиск глав", wSearch: "Поиск по словам", wHint: "Напишите слово или фразу", found: "Найдено", first200: "показаны первые 200",
+ ru: {chSearch: "Поиск глав",
   plan: "План на 1 год", prayers: "Молитвы", about: "О приложении", planTitle: "Вся Библия за год", day: "День", done: "Прочитано", readDays: "Прочитано дней", allDays: "Все дни", finished: "Поздравляем, вы прочитали всё.",
   guide: "Как читать каждый день", prayersSub: "Молитвы и слова из Библии по темам"},
- en: {chSearch: "Chapter search", wSearch: "Word search", wHint: "Type a word or phrase", found: "Found", first200: "showing the first 200",
+ en: {chSearch: "Chapter search",
   plan: "1-year plan", prayers: "Prayers", about: "About", planTitle: "The whole Bible in a year", day: "Day", done: "Done", readDays: "Days read", allDays: "All days", finished: "Congratulations, you have read it all.",
   guide: "How to read every day", prayersSub: "Prayers and words from the Bible by theme"}
 }[lang];
 const norm = t => t.toLowerCase().replace(/[՛՜՞]/g, "").replace(/եւ/g, "և").replace(/աւ/g, "ավ").replace(/է/g, "ե").replace(/ё/g, "е");
 const page = (name, title) => { visit(name); screen(); app.append(el("h1", title)) };
-
-let wordQuery = "";
-function words(){
-  page("words", L.wSearch);
-  const input = el("input", null, {type: "search", className: "search", placeholder: L.wHint, value: wordQuery}), out = el("div");
-  input.setAttribute("aria-label", L.wSearch);
-  let timer;
-  const run = () => {
-    wordQuery = input.value; out.textContent = "";
-    const q = norm(wordQuery.trim());
-    if (q.length < 2) return;
-    let n = 0; const list = el("div", null, {className: "results"});
-    books.forEach((bk, b) => bk.chapters.forEach((ch, c) => ch.items.forEach(it => {
-      if (!Array.isArray(it) || !norm(it[1]).includes(q)) return;
-      if (++n > 200) return;
-      const btn = el("button", null, {type: "button", onclick: () => chapter(b, c, it[0])});
-      btn.append(el("b", `${bk.name} ${ch.n}:${it[0]}`), el("span", it[1]));
-      list.append(btn);
-    })));
-    out.append(el("h3", `${L.found}՝ ${n}` + (n > 200 ? ` (${L.first200})` : "")), list);
-  };
-  input.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 300) };
-  app.append(input, out); run();
-  if (!wordQuery) input.focus();
-}
 
 // տարվա ծրագիր. 66 գրքերը հերթով, 365 օր՝ մոտավորապես հավասար համարներով
 const CANON = "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
@@ -523,6 +511,7 @@ const dayName = day => {
   }
   return parts.map(p => `${books[p.b].name} ${books[p.b].chapters[p.from].n}` + (p.to > p.from ? `–${books[p.b].chapters[p.to].n}` : "")).join(", ");
 };
+let planDay = null;  // դիտվող օրը, null՝ առաջին չկարդացվածը
 function plan(){
   page("plan", L.planTitle);
   const days = planDays(), done = new Set(load("plan", []));
@@ -531,12 +520,17 @@ function plan(){
     el("h3", `${L.readDays}՝ ${done.size} / 365`), el("progress", null, {max: 365, value: done.size}));
   const today = days.findIndex((_, d) => !done.has(d));
   if (today < 0) app.append(el("h2", L.finished));
-  else {
-    const card = el("div", null, {className: "prayer today"}), grid = el("div", null, {className: "grid"});
-    for (const [b, c] of days[today]) grid.append(el("button", `${books[b].name} ${books[b].chapters[c].n}`, {type: "button", onclick: () => chapter(b, c)}));
-    card.append(el("h2", `${L.day} ${today + 1}`), grid, el("button", "✓ " + L.done, {type: "button", className: "wide", onclick: () => mark(today)}));
-    app.append(card);
-  }
+  const shown = planDay ?? (today < 0 ? days.length - 1 : today);
+  const card = el("div", null, {className: "prayer today"}), grid = el("div", null, {className: "grid"}), nav = el("div", null, {className: "daynav"});
+  const arrow = (text, step, label) => {
+    const btn = el("button", text, {type: "button", disabled: !days[shown + step], onclick: () => { planDay = shown + step; const y = scrollY; plan(); scrollTo(0, y) }});
+    btn.setAttribute("aria-label", label);
+    return btn;
+  };
+  nav.append(arrow("←", -1, {hy: "Նախորդ օրը", ru: "Предыдущий день", en: "Previous day"}[lang]), el("h2", `${L.day} ${shown + 1}`), arrow("→", 1, {hy: "Հաջորդ օրը", ru: "Следующий день", en: "Next day"}[lang]));
+  for (const [b, c] of days[shown]) grid.append(el("button", `${books[b].name} ${books[b].chapters[c].n}`, {type: "button", onclick: () => chapter(b, c)}));
+  card.append(nav, grid, el("button", (done.has(shown) ? "✅ " : "✓ ") + L.done, {type: "button", className: "wide", onclick: () => { planDay = done.has(shown) ? shown : null; mark(shown) }}));
+  app.append(card);
   const all = el("details", null, {className: "prayer"});
   all.append(el("summary", L.allDays));
   all.ontoggle = () => {
@@ -628,11 +622,11 @@ function prayersPage(){
 }
 
 const ABOUT = {
- hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գլուխ կամ բառ ամբողջ տեքստում", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել կամ ուղարկել", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Գրել նշումներ բլոկնոտում", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
+ hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գիրքն ու գլուխը", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել կամ ուղարկել", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Գրել նշումներ բլոկնոտում", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
   src: "Աղբյուրներ", srcText: ["Հայերեն՝ «Արարատ» թարգմանություն, 1896 թ. (հանրային սեփականություն)։ Էլեկտրոնային տեքստը՝ beblia.com, մասամբ ստուգված 1896 թ. տպագրի հետ։", "Ռուսերեն՝ Սինոդալ թարգմանություն (ebible.org)։", "Անգլերեն՝ World English Bible (ebible.org)։", "Տառատեսակ՝ Arian AMU։"], by: "Ստեղծող"},
- ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать главу или слово по всему тексту", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать или отправить", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Писать заметки в блокноте", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
+ ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать книгу и главу", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать или отправить", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Писать заметки в блокноте", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
   src: "Источники", srcText: ["Армянский: перевод «Арарат», 1896 г. (общественное достояние). Электронный текст — beblia.com, частично сверен с изданием 1896 г.", "Русский: Синодальный перевод (ebible.org).", "Английский: World English Bible (ebible.org).", "Шрифт: Arian AMU."], by: "Создатель"},
- en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a chapter or a word in the whole text", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy or send it", "Read everything in a year with a daily plan", "Open prayers by theme", "Write notes in the notepad", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
+ en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a book and chapter", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy or send it", "Read everything in a year with a daily plan", "Open prayers by theme", "Write notes in the notepad", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
   src: "Sources", srcText: ["Armenian: “Ararat” translation, 1896 (public domain). Electronic text from beblia.com, partly checked against the 1896 print.", "Russian: Synodal translation (ebible.org).", "English: World English Bible (ebible.org).", "Font: Arian AMU."], by: "Creator"}
 }[lang];
 const AUTHOR = "";  // ստեղծողի անունը (դատարկ՝ չի ցուցադրվում)
