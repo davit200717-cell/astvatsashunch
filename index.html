@@ -111,6 +111,11 @@ article{touch-action:pan-y}html{overscroll-behavior-x:none}
 @media(max-width:345px){.controw .searches small{font-size:9.5px!important}.controw .resume{gap:5px;padding:6px 5px}.controw .resume .go{display:none}.controw .searches{flex-basis:126px}.controw .resume .ico{font-size:1.2em}.controw .resume b{font-size:.85em;overflow-wrap:anywhere}#pop .react{gap:2px!important}#pop .react svg.cont{width:1.3em;height:1.3em}}
 .controw .resume{flex-direction:column;justify-content:center;text-align:center;gap:2px;padding:6px}.controw .resume .go{display:none}.controw .resume span:nth-child(2){flex:none;width:100%}.controw .resume b{display:block;font-size:.85em;line-height:1.2;overflow-wrap:break-word}.controw .resume .ico{font-size:1.2em;line-height:1}
 .noteinfo{font-weight:bold;margin:4px 0}.note .bar{flex-wrap:wrap}.note .bar button.keep{font-size:15px;font-weight:bold}.note .bar small{flex:1 0 100%}.note .bar button{flex:0 0 auto}.note .bar button.keep{flex:1}
+.daily{display:block}main button.daily{display:block;width:100%;margin:8px 0;padding:10px 14px;text-align:center;border:2px solid var(--gold);border-radius:16px}
+.daily small{display:block;font-weight:bold;opacity:.8}.daily span{display:block;font-size:17px;line-height:1.45;margin:4px 0}.daily b{display:block;color:var(--wine);font-size:.9em}
+#grip{position:fixed;right:1px;width:30px;height:76px;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:15px;background:var(--gold);color:#fff;font-size:24px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.85;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#grip[hidden]{display:none}main{padding-right:34px!important}
+::-webkit-scrollbar{width:16px}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:8px}
 </style>
 </head>
 <body>
@@ -276,6 +281,7 @@ function home(){
     get.setAttribute("aria-label", INSTALL[lang].btn); menu.append(get);
   }
   add(menu);
+  const today = daily(); if (today) add(today);
   prayerCards(rest);
   const tabs = el("div", null, {className: "tabs"}), shelf = el("div", null, {className: "grid books"});
   const open = t => {
@@ -631,9 +637,53 @@ function notepad(){
       card.append(area, bar); list.append(card);
     });
   };
-  app.append(el("button", "➕ " + N.add, {type: "button", className: "wide", onclick: () => { notes.unshift({t: Date.now(), text: ""}); store(); draw(); list.querySelector("textarea").focus() }}), list);
+  const backup = el("button", "📤 " + {hy: "Ուղարկել բոլոր նշումները (պահուստ)", ru: "Отправить все записи (копия)", en: "Send all notes (backup)"}[lang], {type: "button", className: "wide backup", onclick: async () => {
+    const text = notes.filter(n => n.text.trim()).map(n => new Date(n.t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU") + "\n" + n.text).join("\n\n");
+    if (!text) return;
+    try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); backup.textContent = "✓" } } catch {}
+  }});
+  app.append(el("button", "➕ " + N.add, {type: "button", className: "wide", onclick: () => { notes.unshift({t: Date.now(), text: ""}); store(); draw(); list.querySelector("textarea").focus() }}), list, backup);
   draw();
 }
+
+// օրվա համարը. ամեն օր մեկ համար Աստվածաշնչից (ցանկը պտտվում է)
+const DAILY = ["GEN 1:1", "PRO 17:22", "LUK 12:34", "COL 3:23", "PSA 25:5", "LAM 3:22", "ROM 8:28", "1PE 3:8", "PSA 139:14", "MAT 20:28", "EPH 2:10", "DEU 8:3", "ISA 9:6", "JHN 14:15", "TIT 3:5", "PSA 100:1", "MAT 5:6", "1CO 6:19", "1JN 4:19", "PRO 15:1", "LUK 6:27", "COL 2:6", "PSA 1:3", "ISA 55:9", "ROM 3:23", "JAS 2:17", "PSA 121:5", "MAT 11:29", "2CO 9:8", "EXO 33:14", "PRO 29:25", "JHN 4:14", "1TI 4:12", "PSA 50:15", "MIC 7:18", "ROM 12:21", "1JN 2:15", "PRO 3:5", "MRK 10:45", "EPH 6:11", "2CH 7:14", "ISA 43:1", "JHN 16:33", "HEB 13:8", "PSA 118:8", "MAT 6:33", "2CO 1:3", "GEN 1:31", "PRO 19:17", "LUK 18:27", "1TH 5:11", "PSA 28:7", "LAM 3:25", "ROM 10:9", "1PE 4:8", "PSA 141:3", "MAT 22:39", "EPH 4:26", "DEU 31:8", "ISA 26:3", "JHN 14:23", "HEB 10:23", "PSA 103:1", "MAT 5:8", "1CO 10:31", "JUD 1:21", "PRO 15:33", "LUK 6:37", "COL 3:13", "PSA 16:11", "ISA 66:13", "ROM 5:3", "JAS 4:7", "PSA 126:5", "MAT 12:36", "GAL 5:13", "NUM 6:24", "ECC 3:1", "JHN 6:35", "1TI 6:10", "PSA 86:15", "ZEP 3:17", "ROM 13:10", "1JN 3:18", "PRO 3:27", "MRK 11:25", "PHP 2:3", "JOB 1:21", "ISA 49:15", "JHN 20:29", "JAS 1:2", "PSA 119:11", "MAT 7:7", "2CO 3:17", "GEN 15:6", "PRO 21:21", "JHN 1:1", "1TH 5:17", "PSA 33:4", "DAN 2:20", "ROM 12:1", "1PE 5:6", "PSA 145:8", "MAT 25:40", "EPH 4:32", "RUT 1:16", "ISA 40:8", "JHN 15:5", "HEB 11:6", "PSA 103:8", "MAT 5:16", "1CO 13:8", "REV 3:20", "PRO 16:18", "LUK 10:27", "COL 3:15", "PSA 23:3", "JER 29:11", "ROM 6:23", "JAS 5:16", "PSA 128:1", "MAT 18:3", "GAL 6:7", "NUM 6:26", "ECC 11:1", "JHN 13:35", "2TI 2:15", "PSA 91:2", "MAT 4:4", "ROM 15:13", "1JN 4:8", "PRO 11:25", "MRK 16:15", "PHP 2:14", "JOB 28:28", "ISA 53:6", "ACT 16:31", "JAS 1:12", "PSA 119:130", "MAT 7:13", "2CO 5:7", "GEN 50:20", "PRO 22:6", "JHN 1:14", "2TH 3:3", "PSA 37:4", "JOL 2:13", "ROM 12:10", "2PE 3:9", "PSA 150:6", "MAT 28:20", "EPH 5:8", "1KI 8:61", "ISA 40:29", "JHN 15:12", "HEB 12:14", "PSA 107:1", "MAT 6:14", "1CO 15:33", "REV 22:13", "PRO 17:17", "LUK 11:28", "COL 3:20", "PSA 25:4", "JER 31:3", "ROM 8:26", "1PE 2:24", "PSA 136:1", "MAT 19:26", "GAL 6:10", "DEU 7:9", "ISA 6:8", "JHN 14:2", "TIT 2:11", "PSA 95:6", "MAT 5:4", "1CO 3:16", "1JN 4:18", "PRO 14:29", "LUK 2:14", "PHP 3:14", "PSA 1:2", "ISA 55:8", "ACT 20:35", "JAS 1:22", "PSA 121:2", "MAT 10:31", "2CO 9:7", "EXO 15:2", "PRO 28:13", "JHN 3:30", "1TI 2:5", "PSA 37:23", "MIC 7:7", "ROM 12:15", "1JN 1:9", "PRO 3:3", "MRK 9:23", "EPH 6:10", "1CH 16:34", "ISA 41:13", "JHN 16:24", "HEB 13:5", "PSA 118:6", "MAT 6:26", "1CO 16:13", "GEN 1:27", "PRO 18:24", "LUK 15:7", "COL 4:6", "PSA 27:1", "LAM 3:23", "ROM 8:38", "1PE 3:9", "PSA 139:23", "MAT 22:37", "EPH 3:20", "DEU 31:6", "ISA 12:2", "JHN 14:21", "HEB 4:16", "PSA 100:4", "MAT 5:7", "1CO 10:13", "1JN 5:4", "PRO 15:13", "LUK 6:36", "COL 3:2", "PSA 16:8", "ISA 58:11", "ROM 5:1", "JAS 3:18", "PSA 121:7", "MAT 11:30", "GAL 2:20", "EXO 34:6", "PRO 31:30", "JHN 4:24", "1TI 6:6", "PSA 86:5", "NAM 1:7", "ROM 13:8", "1JN 3:1", "PRO 3:6", "MRK 11:24", "PHP 1:21", "2CH 16:9", "ISA 43:25", "JHN 17:3", "HEB 13:16", "PSA 119:9", "MAT 6:34", "2CO 1:4", "GEN 9:13", "PRO 19:21", "LUK 19:10", "1TH 5:16", "PSA 29:11", "EZK 36:26", "ROM 10:17", "1PE 4:10", "PSA 143:10", "MAT 23:11", "EPH 4:29", "JOS 1:9", "ISA 30:15", "JHN 15:4", "HEB 10:24", "PSA 103:2", "MAT 5:14", "1CO 13:4", "REV 1:8", "PRO 16:9", "LUK 6:38", "COL 3:14", "PSA 23:2", "JER 1:5", "ROM 5:8", "JAS 4:8", "PSA 127:1", "MAT 16:26", "GAL 5:22", "NUM 6:25", "ECC 7:8", "JHN 6:37", "2TI 1:7", "PSA 91:1", "ZEC 4:6", "ROM 15:7", "1JN 4:4", "PRO 10:12", "MRK 13:31", "PHP 2:4", "JOB 19:25", "ISA 53:5", "ACT 1:8", "JAS 1:5", "PSA 119:18", "MAT 7:12", "2CO 4:18", "GEN 18:14", "PRO 22:1", "JHN 1:12", "1TH 5:18", "PSA 37:3", "HOS 6:6", "ROM 12:2", "2PE 1:5", "PSA 145:9", "MAT 28:19", "EPH 5:2", "1SA 16:7", "ISA 40:28", "JHN 15:9", "HEB 12:1", "PSA 103:13", "MAT 5:44", "1CO 13:13", "REV 21:5", "PRO 16:24", "LUK 11:9", "COL 3:17", "PSA 23:4", "JER 29:13", "ROM 8:18", "1PE 1:3", "PSA 133:1", "MAT 18:20", "GAL 6:9", "DEU 6:5", "ECC 12:13", "JHN 14:1", "2TI 4:7", "PSA 91:11", "MAT 5:3", "1CO 2:9", "1JN 4:11", "PRO 12:25", "LUK 1:37", "PHP 3:13", "PSA 1:1", "ISA 54:10", "ACT 17:28", "JAS 1:19", "PSA 119:165", "MAT 9:37", "2CO 5:17", "EXO 14:14", "PRO 27:17", "JHN 3:16", "2TH 3:13", "PSA 37:7", "AMO 5:14", "ROM 12:12", "1JN 1:7", "PRO 1:7", "MRK 8:36", "EPH 5:16", "1CH 16:11", "ISA 41:10", "JHN 15:13", "HEB 13:2", "PSA 112:7", "MAT 6:20", "1CO 15:58"];
+function daily(){
+  const now = new Date(), [code, ref] = DAILY[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) % DAILY.length].split(" "), [num, v] = ref.split(":");
+  const n = lang === "ru" && code === "PSA" && num >= 10 && num <= 146 ? num - 1 : +num;
+  const b = books.findIndex(x => x.code === code), c = b < 0 ? -1 : books[b].chapters.findIndex(x => +x.n === n);
+  const it = c < 0 ? null : books[b].chapters[c].items.find(x => Array.isArray(x) && x[0] == v);
+  if (!it) return null;
+  const btn = el("button", null, {type: "button", className: "daily", onclick: () => chapter(b, c, it[0])});
+  btn.append(el("small", "🌿 " + {hy: "Օրվա համարը", ru: "Стих дня", en: "Verse of the day"}[lang]), el("span", it[1]), el("b", `${books[b].name} ${n}:${it[0]}`));
+  return btn;
+}
+
+// ոլորելու հաստ կոճակ. մատով քաշելով տեքստը իջնում ու բարձրանում է
+const grip = el("div", "↕", {id: "grip", hidden: true});
+grip.setAttribute("aria-hidden", "true");
+document.body.append(grip);
+const room = () => {
+  const top = document.querySelector("header").offsetHeight + 8;
+  return {top, track: innerHeight - top - grip.offsetHeight - 8, max: document.documentElement.scrollHeight - innerHeight};
+};
+function moveGrip(){
+  grip.hidden = document.documentElement.scrollHeight - innerHeight < innerHeight / 2;
+  if (grip.hidden) return;
+  const {top, track, max} = room();
+  grip.style.top = top + track * Math.min(1, Math.max(0, scrollY / max)) + "px";
+}
+let held = null;
+grip.addEventListener("pointerdown", e => { e.preventDefault(); held = e.clientY - grip.getBoundingClientRect().top; grip.setPointerCapture(e.pointerId) });
+grip.addEventListener("pointermove", e => {
+  if (held === null) return;
+  const {top, track, max} = room();
+  scrollTo(0, max * Math.min(1, Math.max(0, (e.clientY - held - top) / track)));
+});
+for (const end of ["pointerup", "pointercancel"]) grip.addEventListener(end, () => held = null);
+addEventListener("scroll", moveGrip, {passive: true});
+addEventListener("resize", moveGrip);
+new ResizeObserver(moveGrip).observe(app);
 
 // գլուխը փոխել մատով սահեցնելով
 let swipe = null;
