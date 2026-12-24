@@ -575,8 +575,48 @@ const THEMES = [
  ["🧭", {hy: "Իմաստության և առաջնորդության համար", ru: "О мудрости и водительстве", en: "Wisdom and guidance"}, ["PSA 25", "JAS 1"]],
  ["🕊️", {hy: "Հույս և սեր", ru: "Надежда и любовь", en: "Hope and love"}, ["PSA 42", "ROM 8", "1CO 13"]]
 ];
+// Աստվածաշնչի 20 աղոթք. տեքստը վերցվում է հենց գրքից. [անուն, գիրք, գլուխ, սկիզբ, վերջ]
+const BPRAYERS = [
+ [{hy: "Յաբէսի աղոթքը", ru: "Молитва Иависа", en: "Prayer of Jabez"}, "1CH", 4, 10, 10],
+ [{hy: "Աննայի աղոթքը", ru: "Молитва Анны", en: "Hannah's prayer"}, "1SA", 2, 1, 10],
+ [{hy: "Դաւթի գոհաբանությունը", ru: "Благодарение Давида", en: "David's praise"}, "1CH", 29, 10, 13],
+ [{hy: "Սողոմոնի խնդրանքը իմաստության համար", ru: "Молитва Соломона о мудрости", en: "Solomon asks for wisdom"}, "1KI", 3, 6, 9],
+ [{hy: "Եզեկիայի աղոթքը նեղության մեջ", ru: "Молитва Езекии в беде", en: "Hezekiah in distress"}, "2KI", 19, 15, 19],
+ [{hy: "Նեեմիայի աղոթքը", ru: "Молитва Неемии", en: "Nehemiah's prayer"}, "NEH", 1, 5, 11],
+ [{hy: "Դանիելի խոստովանության աղոթքը", ru: "Покаянная молитва Даниила", en: "Daniel's confession"}, "DAN", 9, 4, 19],
+ [{hy: "Հովնանի աղոթքը", ru: "Молитва Ионы", en: "Jonah's prayer"}, "JON", 2, 2, 9, 10],
+ [{hy: "Ամբակումի վստահության խոսքը", ru: "Упование Аввакума", en: "Habakkuk's trust"}, "HAB", 3, 17, 19],
+ [{hy: "Ագուրի խնդրանքը", ru: "Молитва Агура", en: "Agur's request"}, "PRO", 30, 7, 9],
+ [{hy: "Մովսեսի աղոթքը", ru: "Молитва Моисея", en: "Prayer of Moses"}, "PSA", 90, 1, 17],
+ [{hy: "Քննի՛ր իմ սիրտը", ru: "Испытай меня, Боже", en: "Search me, God"}, "PSA", 139, 23, 24],
+ [{hy: "Մարիամի օրհներգությունը", ru: "Песнь Марии", en: "Mary's song"}, "LUK", 1, 46, 55],
+ [{hy: "Զաքարիայի օրհնությունը", ru: "Песнь Захарии", en: "Zechariah's blessing"}, "LUK", 1, 68, 79],
+ [{hy: "Սիմեոնի աղոթքը", ru: "Молитва Симеона", en: "Simeon's prayer"}, "LUK", 2, 29, 32],
+ [{hy: "Մաքսավորի աղոթքը", ru: "Молитва мытаря", en: "The tax collector's prayer"}, "LUK", 18, 13, 13],
+ [{hy: "Հիսուսի աղոթքը Գեթսեմանիում", ru: "Молитва Иисуса в Гефсимании", en: "Jesus in Gethsemane"}, "MAT", 26, 39, 39],
+ [{hy: "Առաքյալների աղոթքը", ru: "Молитва апостолов", en: "The believers' prayer"}, "ACT", 4, 24, 30],
+ [{hy: "Պողոսի աղոթքը զորության համար", ru: "Молитва Павла о силе", en: "Paul's prayer for strength"}, "EPH", 3, 14, 21],
+ [{hy: "Պողոսի աղոթքը սիրո համար", ru: "Молитва Павла о любви", en: "Paul's prayer for love"}, "PHP", 1, 9, 11]
+];
+function biblePrayers(){
+  app.append(el("h2", {hy: "Աստվածաշնչի աղոթքներ", ru: "Молитвы из Библии", en: "Prayers from the Bible"}[lang]));
+  for (const [title, code, num, from, to, ruTo] of BPRAYERS) {
+    const n = lang === "ru" && code === "PSA" && num >= 10 && num <= 146 ? num - 1 : num;
+    const last = lang === "ru" && ruTo ? ruTo : to;  // Սինոդալ համարակալում
+    const b = books.findIndex(x => x.code === code), c = b < 0 ? -1 : books[b].chapters.findIndex(x => +x.n === n);
+    if (c < 0) continue;
+    const card = el("details", null, {className: "prayer"}), body = el("div");
+    books[b].chapters[c].items.filter(x => Array.isArray(x) && +x[0] >= from && +x[0] <= last).forEach(x => body.append(el("p", x[1])));
+    const ref = `${books[b].name} ${n}:${from}${last > from ? "–" + last : ""}`;
+    const refs = el("div", null, {className: "refs"});
+    refs.append(el("span", "📖"), el("button", ref, {type: "button", className: "ref", onclick: () => chapter(b, c, String(from))}));
+    card.append(el("summary", title[lang]), body, refs);
+    app.append(card);
+  }
+}
 function prayersPage(){
   page("prayersPage", L.prayers);
+  biblePrayers();
   app.append(el("h3", L.prayersSub));
   for (const [icon, title, refs] of THEMES) {
     const card = el("details", null, {className: "prayer"});
