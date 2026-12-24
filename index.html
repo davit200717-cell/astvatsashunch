@@ -391,9 +391,7 @@ function openVerse(m, p, text){
       try { await navigator.clipboard.writeText(message); copyBtn.textContent = "✓" } catch { prompt(T.share, message) }
     }});
     copyBtn.title = {hy: "Պատճենել", ru: "Копировать", en: "Copy"}[lang]; copyBtn.setAttribute("aria-label", copyBtn.title);
-    const pic = el("button", "🖼️", {type: "button", onclick: () => pictures(ref, [text], true)});
-    pic.title = L.picture; pic.setAttribute("aria-label", L.picture);
-    react.append(copyBtn, pic, share);
+    react.append(copyBtn, share);
     const bm = load(key("bm")), isBm = bm && same(bm, m);
     const bmBtn = el("button", "", {type: "button", onclick: () => { save(key("bm"), isBm ? null : {b: m.b, c: m.c, v: m.v}); draw() }});
     bmBtn.setAttribute("aria-pressed", !!isBm); bmBtn.title = T.cont.replace(/[՝:]$/, ""); bmBtn.setAttribute("aria-label", bmBtn.title);
@@ -456,13 +454,13 @@ addEventListener("scroll", () => {
 const L = {
  hy: {chSearch: "Գլուխների որոնում", wSearch: "Բառերով որոնում", wHint: "Գրեք բառ կամ արտահայտություն", found: "Գտնվեց", first200: "ցույց են տրված առաջին 200-ը",
   plan: "1 տարվա ծրագիր", prayers: "Աղոթքներ", about: "Ծրագրի մասին", planTitle: "Աստվածաշունչը մեկ տարում", day: "Օր", done: "Կարդացի", readDays: "Կարդացված օրեր", allDays: "Բոլոր օրերը", finished: "Շնորհավորում ենք, ամբողջը կարդացիք։",
-  guide: "Ուղեցույց՝ ինչպես կարդալ ամեն օր", prayersSub: "Աստվածաշնչի աղոթքներն ու խոսքերը ըստ թեմաների", picture: "Կիսվել նկարով"},
+  guide: "Ուղեցույց՝ ինչպես կարդալ ամեն օր", prayersSub: "Աստվածաշնչի աղոթքներն ու խոսքերը ըստ թեմաների"},
  ru: {chSearch: "Поиск глав", wSearch: "Поиск по словам", wHint: "Напишите слово или фразу", found: "Найдено", first200: "показаны первые 200",
   plan: "План на 1 год", prayers: "Молитвы", about: "О приложении", planTitle: "Вся Библия за год", day: "День", done: "Прочитано", readDays: "Прочитано дней", allDays: "Все дни", finished: "Поздравляем, вы прочитали всё.",
-  guide: "Как читать каждый день", prayersSub: "Молитвы и слова из Библии по темам", picture: "Поделиться картинкой"},
+  guide: "Как читать каждый день", prayersSub: "Молитвы и слова из Библии по темам"},
  en: {chSearch: "Chapter search", wSearch: "Word search", wHint: "Type a word or phrase", found: "Found", first200: "showing the first 200",
   plan: "1-year plan", prayers: "Prayers", about: "About", planTitle: "The whole Bible in a year", day: "Day", done: "Done", readDays: "Days read", allDays: "All days", finished: "Congratulations, you have read it all.",
-  guide: "How to read every day", prayersSub: "Prayers and words from the Bible by theme", picture: "Share as picture"}
+  guide: "How to read every day", prayersSub: "Prayers and words from the Bible by theme"}
 }[lang];
 const norm = t => t.toLowerCase().replace(/[՛՜՞]/g, "").replace(/եւ/g, "և").replace(/աւ/g, "ավ").replace(/է/g, "ե").replace(/ё/g, "е");
 const page = (name, title) => { visit(name); screen(); app.append(el("h1", title)) };
@@ -587,11 +585,11 @@ function prayersPage(){
 }
 
 const ABOUT = {
- hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գլուխ կամ բառ ամբողջ տեքստում", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել, ուղարկել կամ կիսվել նկարով", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Գրել նշումներ բլոկնոտում", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
+ hy: {can: "Ինչ կարող եք անել", list: ["Կարդալ Հին և Նոր Կտակարանները հայերեն, ռուսերեն և անգլերեն (🌐)", "Որոնել գլուխ կամ բառ ամբողջ տեքստում", "Տառերը մեծացնել ու փոքրացնել երկու մատով", "Գլուխը փոխել մատով աջ կամ ձախ սահեցնելով", "Համարին հպելով՝ ❤️ 👍 ⭐ նշել, պատճենել կամ ուղարկել", "Կարդալ ամբողջը մեկ տարում՝ օրական ծրագրով", "Բացել աղոթքներ ըստ թեմաների", "Գրել նշումներ բլոկնոտում", "Օգտվել առանց ինտերնետի. կապի ժամանակ ծրագիրն ինքն է թարմանում", "Ցերեկային և գիշերային տեսք (☀︎ / ☾)", "Ներբեռնել հեռախոսի էկրանին (📲)"],
   src: "Աղբյուր", srcText: ["Հայերեն՝ «Արարատ» թարգմանություն, 1896 թ. (հանրային սեփականություն)։ Էլեկտրոնային տեքստը՝ beblia.com, մասամբ ստուգված 1896 թ. տպագրի հետ։", "Ռուսերեն՝ Սինոդալ թարգմանություն (ebible.org)։", "Անգլերեն՝ World English Bible (ebible.org)։", "Տառատեսակ՝ Arian AMU։"], by: "Ստեղծող"},
- ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать главу или слово по всему тексту", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать, отправить или поделиться картинкой", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Писать заметки в блокноте", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
+ ru: {can: "Возможности", list: ["Читать Ветхий и Новый Завет на армянском, русском и английском (🌐)", "Искать главу или слово по всему тексту", "Менять размер букв двумя пальцами", "Листать главы пальцем влево и вправо", "Коснувшись стиха: ❤️ 👍 ⭐, копировать или отправить", "Прочитать всё за год по дневному плану", "Открывать молитвы по темам", "Писать заметки в блокноте", "Пользоваться без интернета; при подключении приложение обновляется само", "Дневной и ночной вид (☀︎ / ☾)", "Установить на экран телефона (📲)"],
   src: "Источник", srcText: ["Армянский: перевод «Арарат», 1896 г. (общественное достояние). Электронный текст — beblia.com, частично сверен с изданием 1896 г.", "Русский: Синодальный перевод (ebible.org).", "Английский: World English Bible (ebible.org).", "Шрифт: Arian AMU."], by: "Создатель"},
- en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a chapter or a word in the whole text", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy, send or share it as a picture", "Read everything in a year with a daily plan", "Open prayers by theme", "Write notes in the notepad", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
+ en: {can: "What you can do", list: ["Read the Old and New Testaments in Armenian, Russian and English (🌐)", "Search for a chapter or a word in the whole text", "Zoom the letters with two fingers", "Swipe left or right to change chapters", "Tap a verse to mark ❤️ 👍 ⭐, copy or send it", "Read everything in a year with a daily plan", "Open prayers by theme", "Write notes in the notepad", "Use it offline; it updates itself when you are online", "Day and night look (☀︎ / ☾)", "Install it on your phone screen (📲)"],
   src: "Sources", srcText: ["Armenian: “Ararat” translation, 1896 (public domain). Electronic text from beblia.com, partly checked against the 1896 print.", "Russian: Synodal translation (ebible.org).", "English: World English Bible (ebible.org).", "Font: Arian AMU."], by: "Creator"}
 }[lang];
 const AUTHOR = "";  // ստեղծողի անունը (դատարկ՝ չի ցուցադրվում)
@@ -643,50 +641,6 @@ document.addEventListener("touchend", e => {
   if (btn?.tagName === "BUTTON") btn.click();
 }, {passive: true});
 
-// նկարով կիսվել (1080×1350). երկար տեքստը բաժանվում է մի քանի նկարի
-async function pictures(title, paragraphs, single){
-  const W = 1080, H = single ? 1350 : 1920, M = 90, family = getComputedStyle(document.body).fontFamily;
-  await Promise.all([document.fonts.load(`40px ${family}`), document.fonts.load(`bold 56px ${family}`)]).catch(() => {});
-  const probe = document.createElement("canvas").getContext("2d");
-  const wrap = size => {
-    probe.font = `${size}px ${family}`;
-    const lines = [];
-    for (const p of paragraphs) {
-      let line = "";
-      for (const word of p.split(/\s+/)) {
-        const next = line ? line + " " + word : word;
-        if (line && probe.measureText(next).width > W - 2 * M) { lines.push(line); line = word } else line = next;
-      }
-      lines.push(line);
-    }
-    return lines;
-  };
-  let size = single ? 64 : 38, lines = wrap(size);
-  const room = () => Math.floor((H - 380) / (size * 1.55));
-  while (single && size > 32 && lines.length > room()) lines = wrap(size -= 2);
-  const pages = Math.ceil(lines.length / room()), files = [];
-  for (let i = 0; i < pages; i++) {
-    const canvas = Object.assign(document.createElement("canvas"), {width: W, height: H}), g = canvas.getContext("2d");
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#14503c"); bg.addColorStop(1, "#0a2c21");
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = "#d9b45b"; g.lineWidth = 6; g.strokeRect(34, 34, W - 68, H - 68); g.lineWidth = 2; g.strokeRect(50, 50, W - 100, H - 100);
-    g.textAlign = "center"; g.fillStyle = "#d9b45b"; g.font = `bold 56px ${family}`; g.fillText(title, W / 2, 170, W - 2 * M);
-    g.fillRect(W / 2 - 120, 205, 240, 3);
-    g.fillStyle = "#fff6da"; g.font = `${size}px ${family}`;
-    const part = lines.slice(i * room(), (i + 1) * room());
-    let y = single ? 250 + (H - 420 - part.length * size * 1.55) / 2 + size : 270 + size;
-    g.textAlign = single ? "center" : "left";
-    for (const line of part) { g.fillText(line, single ? W / 2 : M, y, W - 2 * M); y += size * 1.55 }
-    g.textAlign = "center"; g.fillStyle = "#d9b45b"; g.font = `34px ${family}`;
-    g.fillText(T.title + (pages > 1 ? `  ·  ${i + 1}/${pages}` : ""), W / 2, H - 90);
-    const blob = await new Promise(ok => canvas.toBlob(ok, "image/png"));
-    files.push(new File([blob], `bible-${i + 1}.png`, {type: "image/png"}));
-  }
-  try {
-    if (navigator.canShare?.({files})) await navigator.share({files});
-    else for (const f of files) { const a = el("a", null, {href: URL.createObjectURL(f), download: f.name}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
-  } catch {}
-}
 // ինտերնետ լինելիս պահել բոլոր ֆայլերի նոր տարբերակը և թարմացնել բաց ծրագիրը
 if (location.protocol.startsWith("http")) {
   let version = null;
