@@ -106,12 +106,14 @@ article{touch-action:pan-y}html{overscroll-behavior-x:none}
 .menu{gap:6px}main .menu button{flex-direction:row;justify-content:center;gap:4px;padding:3px 2px;min-height:40px;border-width:1px;border-radius:10px}.menu .ico{font-size:16px}.menu small{font-size:11px}
 .menu{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}main .menu button{flex-direction:column;gap:0;min-height:46px}
 .note{margin:10px 0;border:2px solid var(--gold);border-radius:14px;padding:8px}.note textarea{box-sizing:border-box;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:var(--size);resize:vertical}
+.note .nhead{box-sizing:border-box;width:100%;border:0;border-bottom:2px solid var(--gold);background:transparent;color:inherit;font:inherit;font-size:var(--size);font-weight:bold;padding:4px 0;margin-bottom:6px}
 .note .bar{display:flex;align-items:center;gap:8px}.note .bar small{flex:1}.noteinfo{font-size:.9em;text-align:center}
 #pop .react button{font-size:clamp(18px,6vw,28px)!important;overflow:hidden}
 @media(max-width:345px){.controw .searches small{font-size:9.5px!important}.controw .resume{gap:5px;padding:6px 5px}.controw .resume .go{display:none}.controw .searches{flex-basis:126px}.controw .resume .ico{font-size:1.2em}.controw .resume b{font-size:.85em;overflow-wrap:anywhere}#pop .react{gap:2px!important}#pop .react svg.cont{width:1.3em;height:1.3em}}
 .controw .resume{flex-direction:column;justify-content:center;text-align:center;gap:2px;padding:6px}.controw .resume .go{display:none}.controw .resume span:nth-child(2){flex:none;width:100%}.controw .resume b{display:block;font-size:.85em;line-height:1.2;overflow-wrap:break-word}.controw .resume .ico{font-size:1.2em;line-height:1}
 .noteinfo{font-weight:bold;margin:4px 0}.note .bar{flex-wrap:wrap}.note .bar button.keep{font-size:15px;font-weight:bold}.note .bar small{flex:1 0 100%}.note .bar button{flex:0 0 auto}.note .bar button.keep{flex:1}
 .daily{display:block}main button.daily{display:block;width:100%;margin:8px 0;padding:10px 14px;text-align:center;border:2px solid var(--gold);border-radius:16px}
+main button.daily{background:#ead9b8;color:#3d2b12}:root[data-theme=night] main button.daily{background:#d9c49b;color:#33240f}:root[data-theme=night] .daily b{color:#7a1f2b}
 .daily small{display:block;font-weight:bold;opacity:.8}.daily span{display:block;font-size:17px;line-height:1.45;margin:4px 0}.daily b{display:block;color:var(--wine);font-size:.9em}
 #grip{position:fixed;right:1px;width:30px;height:76px;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:15px;background:var(--gold);color:#fff;font-size:24px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.85;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #grip[hidden]{display:none}main{padding-right:34px!important}
@@ -612,9 +614,9 @@ function about(){
 
 // բլոկնոտ. նշումները պահվում են միայն այս հեռախոսում
 function notepad(){
-  const N = {hy: {title: "Բլոկնոտ", add: "Նոր նշում", ph: "Գրեք ձեր նշումը…", del: "Ջնջել", ask: "Ջնջե՞լ այս նշումը։", info: "🔒 Սա տեսնում ես միայն դու", keep: "Պահպանել", kept: "Պահված է"},
-    ru: {title: "Блокнот", add: "Новая запись", ph: "Напишите заметку…", del: "Удалить", ask: "Удалить эту запись?", info: "🔒 Это видишь только ты", keep: "Сохранить", kept: "Сохранено"},
-    en: {title: "Notepad", add: "New note", ph: "Write your note…", del: "Delete", ask: "Delete this note?", info: "🔒 Only you can see this", keep: "Save", kept: "Saved"}}[lang];
+  const N = {hy: {title: "Բլոկնոտ", add: "Նոր նշում", ph: "Գրեք ձեր նշումը…", del: "Ջնջել", ask: "Ջնջե՞լ այս նշումը։", info: "🔒 Սա տեսնում ես միայն դու", keep: "Պահպանել", kept: "Պահված է", head: "Վերնագիր"},
+    ru: {title: "Блокнот", add: "Новая запись", ph: "Напишите заметку…", del: "Удалить", ask: "Удалить эту запись?", info: "🔒 Это видишь только ты", keep: "Сохранить", kept: "Сохранено", head: "Заголовок"},
+    en: {title: "Notepad", add: "New note", ph: "Write your note…", del: "Delete", ask: "Delete this note?", info: "🔒 Only you can see this", keep: "Save", kept: "Saved", head: "Title"}}[lang];
   page("notepad", N.title);
   app.append(el("p", N.info, {className: "noteinfo"}));  // վերնագրի տակ
   navigator.storage?.persist?.().catch(() => {});  // խնդրում ենք, որ հեռախոսը նշումները ինքնուրույն չջնջի
@@ -624,25 +626,24 @@ function notepad(){
     notes.forEach((n, i) => {
       const card = el("div", null, {className: "note"}), area = el("textarea", null, {value: n.text, placeholder: N.ph, rows: 4}), bar = el("div", null, {className: "bar"});
       area.setAttribute("aria-label", N.title);
+      const head = el("input", null, {type: "text", className: "nhead", value: n.title || "", placeholder: N.head});
+      head.setAttribute("aria-label", N.head);
+      head.oninput = () => { n.title = head.value; n.t = Date.now(); store(); stamp() };
       const when = el("small"), stamp = () => when.textContent = "🕒 " + new Date(n.t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"});
       stamp();
       area.oninput = () => { n.text = area.value; n.t = Date.now(); store(); stamp() };
       const share = el("button", "↪️", {type: "button", onclick: async () => {
-        try { if (navigator.share) await navigator.share({text: area.value}); else await navigator.clipboard.writeText(area.value) } catch {} }});
+        const text = [head.value.trim(), area.value].filter(Boolean).join("\n");
+        try { if (navigator.share) await navigator.share({text}); else await navigator.clipboard.writeText(text) } catch {} }});
       share.title = T.share; share.setAttribute("aria-label", T.share);
-      const del = el("button", "🗑️", {type: "button", onclick: () => { if (area.value.trim() && !confirm(N.ask)) return; notes.splice(i, 1); store(); draw() }});
+      const del = el("button", "🗑️", {type: "button", onclick: () => { if ((area.value.trim() || head.value.trim()) && !confirm(N.ask)) return; notes.splice(i, 1); store(); draw() }});
       del.title = N.del; del.setAttribute("aria-label", N.del);
-      const keep = el("button", "💾 " + N.keep, {type: "button", className: "keep", onclick: () => { n.text = area.value; store(); keep.textContent = "✓ " + N.kept; setTimeout(() => keep.textContent = "💾 " + N.keep, 2000) }});
+      const keep = el("button", "💾 " + N.keep, {type: "button", className: "keep", onclick: () => { n.title = head.value; n.text = area.value; store(); keep.textContent = "✓ " + N.kept; setTimeout(() => keep.textContent = "💾 " + N.keep, 2000) }});
       bar.append(when, keep, share, del);
-      card.append(area, bar); list.append(card);
+      card.append(head, area, bar); list.append(card);
     });
   };
-  const backup = el("button", "📤 " + {hy: "Ուղարկել բոլոր նշումները (պահուստ)", ru: "Отправить все записи (копия)", en: "Send all notes (backup)"}[lang], {type: "button", className: "wide backup", onclick: async () => {
-    const text = notes.filter(n => n.text.trim()).map(n => new Date(n.t).toLocaleString(lang === "en" ? "en-GB" : "ru-RU") + "\n" + n.text).join("\n\n");
-    if (!text) return;
-    try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); backup.textContent = "✓" } } catch {}
-  }});
-  app.append(el("button", "➕ " + N.add, {type: "button", className: "wide", onclick: () => { notes.unshift({t: Date.now(), text: ""}); store(); draw(); list.querySelector("textarea").focus() }}), list, backup);
+  app.append(el("button", "➕ " + N.add, {type: "button", className: "wide", onclick: () => { notes.unshift({t: Date.now(), text: ""}); store(); draw(); list.querySelector("input").focus() }}), list);
   draw();
 }
 
