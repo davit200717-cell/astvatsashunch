@@ -102,12 +102,6 @@ progress{width:100%;height:14px;accent-color:var(--accent)}
 main .results button,main button.theme{display:block;width:100%;text-align:left;margin:6px 0;border-radius:12px}.results b,.theme b{display:block;color:var(--wine)}.results span{display:block}.theme span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9em}
 .tips{font-size:var(--size);line-height:1.6}
 article{touch-action:pan-y}html{overscroll-behavior-x:none}
-a.wa{display:block;text-align:center;margin:10px 0 24px;padding:12px;border:2px solid var(--gold);border-radius:14px;font-weight:bold;font-size:var(--size);color:inherit;text-decoration:none}
-.controw .searches{margin:0;flex:0 0 150px;gap:6px}.controw .resume{padding:8px 10px;gap:8px}main .controw .searches button{justify-content:center;padding:4px 1px}.controw .searches .ico{font-size:24px}.controw .searches small{font-size:11px}
-.menu{gap:6px}main .menu button{flex-direction:row;justify-content:center;gap:4px;padding:3px 2px;min-height:40px;border-width:1px;border-radius:10px}.menu .ico{font-size:16px}.menu small{font-size:11px}
-.menu{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}main .menu button{flex-direction:column;gap:0;min-height:46px}
-.note{margin:10px 0;border:2px solid var(--gold);border-radius:14px;padding:8px}.note textarea{box-sizing:border-box;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:var(--size);resize:vertical}
-.note .bar{display:flex;align-items:center;gap:8px}.note .bar small{flex:1}.noteinfo{font-size:.9em;text-align:center}
 </style>
 </head>
 <body>
@@ -598,8 +592,6 @@ function about(){
   const list = el("ul", null, {className: "tips"}); ABOUT.list.forEach(t => list.append(el("li", t)));
   app.append(el("h2", ABOUT.can), list, el("h2", ABOUT.src));
   ABOUT.srcText.forEach(t => app.append(el("p", t, {className: "tips"})));
-  const ask = {hy: "Հարցերի ու առաջարկների համար գրել WhatsApp-ին", ru: "Вопросы и предложения пишите в WhatsApp", en: "Questions and suggestions: write on WhatsApp"}[lang];
-  app.append(el("h2", ask), el("a", "💬 WhatsApp 094 66-62-46", {className: "wa", href: "https://wa.me/37494666246?text=" + encodeURIComponent({hy: "Աստվածաշունչ ծրագրից՝ ", ru: "Из приложения «Библия»: ", en: "From the Bible app: "}[lang]), target: "_blank", rel: "noopener"}));
   if (AUTHOR) app.append(el("h2", ABOUT.by), el("p", AUTHOR, {className: "tips"}));
 }
 
